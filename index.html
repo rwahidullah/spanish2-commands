@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spanish 2: A Guide To Informal/Formal Commands</title>
+<meta name="description" content="A complete Spanish 2 study guide to tú, usted and ustedes commands: rules, irregulars, pronoun placement, common mistakes and practice drills.">
+<meta name="theme-color" content="#F5F0E6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/guide.css">
+</head>
+<body class="is-loading">
+
+<!-- Intro loader -->
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader__inner">
+    <p class="loader__eyebrow">Spanish 2</p>
+    <p class="loader__title" id="loaderTitle">Informal&thinsp;/&thinsp;Formal Commands</p>
+    <div class="loader__bar"><span></span></div>
+    <p class="loader__skip">Click to skip</p>
+  </div>
+</div>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- Reading progress -->
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<header class="topbar" id="topbar">
+  <a class="topbar__brand" href="#top">Mandatos<span>.</span></a>
+  <button class="topbar__toc" id="tocToggle" aria-expanded="false" aria-controls="toc">Contents</button>
+</header>
+
+<div class="layout" id="top">
+  <nav class="toc" id="toc" aria-label="Table of contents">
+    <p class="toc__label">Contents</p>
+    <ol>
+      <li><a href="#what">What commands are</a></li>
+      <li><a href="#tu-affirmative">Affirmative tú</a></li>
+      <li><a href="#irregulars">The 8 irregulars</a></li>
+      <li><a href="#tu-negative">Negative tú</a></li>
+      <li><a href="#formal">Usted &amp; ustedes</a></li>
+      <li><a href="#pronouns">Pronoun placement</a></li>
+      <li><a href="#compare">Comparison tables</a></li>
+      <li><a href="#bonus">Bonus: vosotros &amp; nosotros</a></li>
+      <li><a href="#mistakes">Common mistakes</a></li>
+      <li><a href="#practice">Practice</a></li>
+    </ol>
+  </nav>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" id="hero" aria-labelledby="heroTitle">
+      <div class="hero__field" id="heroField" aria-hidden="true"></div>
+      <div class="hero__content">
+        <p class="eyebrow">A study guide · Unidad de mandatos</p>
+        <h1 class="hero__title" id="heroTitle">Spanish&nbsp;2: A&nbsp;Guide To <em>Informal/Formal</em> Commands</h1>
+        <p class="hero__lede">Everything you need to tell someone what to do, from <em>¡Ven!</em> to <em>¡No se preocupen!</em> Rules, irregulars, pronouns, and practice that checks your accents.</p>
+        <div class="kinetic" aria-live="off">
+          <span class="kinetic__inf" id="kinInf">hablar</span>
+          <span class="kinetic__arrow" aria-hidden="true">→</span>
+          <span class="kinetic__slot"><span class="kinetic__form" id="kinForm">habla</span></span>
+          <span class="kinetic__tag" id="kinTag">tú · affirmative</span>
+        </div>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#what">Start reading</a>
+          <a class="btn btn--ghost" href="#practice">Jump to practice</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. WHAT -->
+    <section class="chapter" id="what" aria-labelledby="h-what">
+      <p class="chapter__num">01</p>
+      <h2 id="h-what">What commands are</h2>
+      <p class="lead reveal">A command tells someone to do (or not do) something. Grammar books call it the <strong>imperative mood</strong>. In English we only have one form: <em>“Sit down.”</em> Spanish changes the verb depending on <strong>who you’re talking to</strong> and whether the command is <strong>affirmative</strong> (do it) or <strong>negative</strong> (don’t do it).</p>
+
+      <h3 class="reveal">Who are you talking to?</h3>
+      <div class="who reveal" role="list">
+        <article class="who__card" role="listitem">
+          <svg class="who__icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="16" r="6"/><path d="M6 38c1-8 6-12 11-12s10 4 11 12"/><path d="M33 30c3-1 6 0 8 3l2 5" /><circle cx="36" cy="24" r="3.5"/><path d="M39 21l3-3M33 21l-2-3"/></svg>
+          <h4>tú <span>informal</span></h4>
+          <p>A friend, a sibling, a classmate, a kid, or a pet.</p>
+          <p class="who__ex">¡Come tu cereal, Max!</p>
+        </article>
+        <article class="who__card" role="listitem">
+          <svg class="who__icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="14" r="6"/><path d="M12 40c1-9 6-14 12-14s11 5 12 14"/><path d="M19 26l5 6 5-6"/><path d="M24 32v8"/></svg>
+          <h4>usted <span>formal</span></h4>
+          <p>A teacher, a stranger, a boss, an elder, a doctor.</p>
+          <p class="who__ex">Repita la pregunta, por favor.</p>
+        </article>
+        <article class="who__card" role="listitem">
+          <svg class="who__icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="13" cy="17" r="4.5"/><circle cx="24" cy="13" r="5"/><circle cx="35" cy="17" r="4.5"/><path d="M4 38c1-7 4-11 9-11M44 38c-1-7-4-11-9-11M14 40c1-8 5-13 10-13s9 5 10 13"/></svg>
+          <h4>ustedes <span>a group</span></h4>
+          <p>Any group of two or more, whether friends or strangers. In Latin America it’s the only plural “you.”</p>
+          <p class="who__ex">Saquen sus libros.</p>
+        </article>
+      </div>
+      <p class="note reveal"><strong>Quick test:</strong> would you call this person by their first name? Then it’s probably <em>tú</em>. Would you say “Mr.”, “Ms.” or “Doctor”? Use <em>usted</em>. More than one person? <em>Ustedes</em>.</p>
+    </section>
+
+    <!-- 2. AFFIRMATIVE TU -->
+    <section class="chapter" id="tu-affirmative" aria-labelledby="h-tua">
+      <p class="chapter__num">02</p>
+      <h2 id="h-tua">Affirmative <em>tú</em> commands</h2>
+      <p class="lead reveal">Good news: you already know these. An affirmative tú command is just the <strong>él / ella form of the present tense</strong>.</p>
+      <div class="formula reveal" aria-label="Formula">
+        <span class="formula__part">él/ella present</span><span class="formula__op">=</span><span class="formula__part formula__part--accent">tú command</span>
+      </div>
+      <div class="table-wrap reveal">
+        <table class="table">
+          <thead><tr><th>Infinitive</th><th>Él / ella</th><th>Tú command</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>hablar</td><td>habla</td><td class="hl">¡Habla!</td><td>Speak!</td></tr>
+            <tr><td>comer</td><td>come</td><td class="hl">¡Come!</td><td>Eat!</td></tr>
+            <tr><td>escribir</td><td>escribe</td><td class="hl">¡Escribe!</td><td>Write!</td></tr>
+            <tr><td>estudiar</td><td>estudia</td><td class="hl">¡Estudia!</td><td>Study!</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="reveal">Stem-changers keep their change</h3>
+      <p class="reveal">If the verb stem-changes in the present (e → ie, o → ue, e → i), the command does too, because it’s the same él/ella form.</p>
+      <div class="chips reveal">
+        <div class="chip"><span>cerrar</span><b>cierra</b><small>e → ie</small></div>
+        <div class="chip"><span>dormir</span><b>duerme</b><small>o → ue</small></div>
+        <div class="chip"><span>pedir</span><b>pide</b><small>e → i</small></div>
+        <div class="chip"><span>volver</span><b>vuelve</b><small>o → ue</small></div>
+        <div class="chip"><span>jugar</span><b>juega</b><small>u → ue</small></div>
+      </div>
+    </section>
+
+    <!-- 3. IRREGULARS -->
+    <section class="chapter" id="irregulars" aria-labelledby="h-irr">
+      <p class="chapter__num">03</p>
+      <h2 id="h-irr">The 8 irregular <em>tú</em> commands</h2>
+      <p class="lead reveal">Eight common verbs break the rule in the <strong>affirmative tú</strong> form. Most are just the verb chopped short. Memorize these as a set.</p>
+      <div class="mnemonic reveal">
+        <p class="mnemonic__label">Memory trick</p>
+        <p class="mnemonic__line"><b>V</b>in <b>D</b>iesel <b>H</b>as <b>T</b>en <b>V</b>ery <b>P</b>owerful <b>S</b>ports <b>S</b>edans</p>
+        <p class="mnemonic__key">ven · di · haz · ten · ve · pon · sal · sé</p>
+      </div>
+      <div class="flips reveal" id="flipGrid">
+        <button class="flip" type="button" aria-pressed="false"><span class="flip__front"><b>ven</b><small>venir</small></span><span class="flip__back"><b>come</b><em>¡Ven aquí!</em></span></button>
+        <button class="flip" type="button" aria-pressed="false"><span class="flip__front"><b>di</b><small>decir</small></span><span class="flip__back"><b>say / tell</b><em>Di la verdad.</em></span></button>
+        <button class="flip" type="button" aria-pressed="false"><span class="flip__front"><b>haz</b><small>hacer</small></span><span class="flip__back"><b>do / make</b><em>Haz la tarea.</em></span></button>
+        <button class="flip" type="button" aria-pressed="false"><span class="flip__front"><b>ten</b><small>tener</small></span><span class="flip__back"><b>have</b><em>Ten paciencia.</em></span></button>
+        <button class="flip" type="button" aria-pressed="false"><span class="flip__front"><b>ve</b><small>ir</small></span><span class="flip__back"><b>go</b><em>Ve a tu cuarto.</em></span></button>
+        <button class="flip" type="button" aria-pressed="false"><span class="flip__front"><b>pon</b><small>poner</small></span><span class="flip__back"><b>put</b><em>Pon la mesa.</em></span></button>
+        <button class="flip" type="button" aria-pressed="false"><span class="flip__front"><b>sal</b><small>salir</small></span><span class="flip__back"><b>leave / go out</b><em>Sal de aquí.</em></span></button>
+        <button class="flip" type="button" aria-pressed="false"><span class="flip__front"><b>sé</b><small>ser</small></span><span class="flip__back"><b>be</b><em>Sé bueno.</em></span></button>
+      </div>
+      <p class="hint reveal">Tap a card to flip it.</p>
+      <aside class="note reveal"><strong>Heads up:</strong> <em>ve</em> is the command for both <em>ir</em> (go) and <em>ver</em> (see). Context tells you which. <em>Sé</em> (be) carries an accent so you don’t confuse it with the pronoun <em>se</em>.</aside>
+      <p class="reveal"><strong>Only the affirmative tú form is weird.</strong> Their negative and formal forms follow the normal subjunctive pattern you’ll see next (<em>no vengas, venga, no digas, diga</em>).</p>
+    </section>
+
+    <!-- 4. NEGATIVE TU -->
+    <section class="chapter" id="tu-negative" aria-labelledby="h-tun">
+      <p class="chapter__num">04</p>
+      <h2 id="h-tun">Negative <em>tú</em> commands</h2>
+      <p class="lead reveal">To tell a friend <em>not</em> to do something, use <strong>no + the present subjunctive</strong>. Never use the affirmative form with <em>no</em>.</p>
+      <ol class="steps reveal">
+        <li><span>1</span><div><b>Start with the yo form</b><p>hablo · como · escribo · tengo</p></div></li>
+        <li><span>2</span><div><b>Drop the -o</b><p>habl- · com- · escrib- · teng-</p></div></li>
+        <li><span>3</span><div><b>Add the “opposite” ending</b><p>-ar verbs take <b>-es</b>; -er/-ir verbs take <b>-as</b></p></div></li>
+      </ol>
+      <div class="table-wrap reveal">
+        <table class="table">
+          <thead><tr><th>Infinitive</th><th>Yo form</th><th>Negative tú</th></tr></thead>
+          <tbody>
+            <tr><td>hablar</td><td>hablo</td><td class="hl">no hables</td></tr>
+            <tr><td>comer</td><td>como</td><td class="hl">no comas</td></tr>
+            <tr><td>escribir</td><td>escribo</td><td class="hl">no escribas</td></tr>
+            <tr><td>tener</td><td>tengo</td><td class="hl">no tengas</td></tr>
+            <tr><td>hacer</td><td>hago</td><td class="hl">no hagas</td></tr>
+            <tr><td>dormir</td><td>duermo</td><td class="hl">no duermas</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="reveal">Because you start from the yo form, irregular yo forms and stem changes carry over for free: <em>no digas, no pongas, no salgas, no vengas, no cierres, no pidas.</em></p>
+
+      <h3 class="reveal">Spelling changes: -car, -gar, -zar</h3>
+      <p class="reveal">These change spelling to keep the original sound before an <em>e</em>.</p>
+      <div class="spell reveal">
+        <div class="spell__row"><span class="spell__rule">-car → <b>-que</b></span><span>tocar → <b>no toques</b></span><span>buscar → <b>no busques</b></span></div>
+        <div class="spell__row"><span class="spell__rule">-gar → <b>-gue</b></span><span>llegar → <b>no llegues</b></span><span>jugar → <b>no juegues</b></span></div>
+        <div class="spell__row"><span class="spell__rule">-zar → <b>-ce</b></span><span>empezar → <b>no empieces</b></span><span>cruzar → <b>no cruces</b></span></div>
+      </div>
+
+      <h3 class="reveal">Irregular negatives</h3>
+      <p class="reveal">These verbs don’t end in -o in the yo form, so they have their own subjunctive stems. They spell <b>DISHES</b>, minus <i>haber</i>, which you won’t command anyone with.</p>
+      <div class="chips reveal">
+        <div class="chip"><span>dar</span><b>no des</b></div>
+        <div class="chip"><span>ir</span><b>no vayas</b></div>
+        <div class="chip"><span>ser</span><b>no seas</b></div>
+        <div class="chip"><span>estar</span><b>no estés</b></div>
+        <div class="chip"><span>saber</span><b>no sepas</b></div>
+      </div>
+    </section>
+
+    <!-- 5. FORMAL -->
+    <section class="chapter" id="formal" aria-labelledby="h-formal">
+      <p class="chapter__num">05</p>
+      <h2 id="h-formal">Formal commands: <em>usted</em> &amp; <em>ustedes</em></h2>
+      <p class="lead reveal">Formal commands use the <strong>present subjunctive</strong> for <strong>both</strong> affirmative and negative. Same yo-form trick: drop the -o, add the opposite ending. Add <strong>-n</strong> for ustedes.</p>
+      <div class="table-wrap reveal">
+        <table class="table table--center">
+          <thead><tr><th>Infinitive</th><th>Usted +</th><th>Usted −</th><th>Ustedes +</th><th>Ustedes −</th></tr></thead>
+          <tbody>
+            <tr><td>hablar</td><td class="hl">hable</td><td>no hable</td><td class="hl">hablen</td><td>no hablen</td></tr>
+            <tr><td>comer</td><td class="hl">coma</td><td>no coma</td><td class="hl">coman</td><td>no coman</td></tr>
+            <tr><td>escribir</td><td class="hl">escriba</td><td>no escriba</td><td class="hl">escriban</td><td>no escriban</td></tr>
+            <tr><td>venir</td><td class="hl">venga</td><td>no venga</td><td class="hl">vengan</td><td>no vengan</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="reveal">The same <strong>-car → -que, -gar → -gue, -zar → -ce</strong> spelling changes apply: <em>toque, llegue, empiece · toquen, lleguen, empiecen.</em></p>
+      <h3 class="reveal">Irregulars (same five)</h3>
+      <div class="table-wrap reveal">
+        <table class="table table--center">
+          <thead><tr><th>Infinitive</th><th>Usted</th><th>Ustedes</th></tr></thead>
+          <tbody>
+            <tr><td>dar</td><td class="hl">dé</td><td>den</td></tr>
+            <tr><td>estar</td><td class="hl">esté</td><td>estén</td></tr>
+            <tr><td>ir</td><td class="hl">vaya</td><td>vayan</td></tr>
+            <tr><td>ser</td><td class="hl">sea</td><td>sean</td></tr>
+            <tr><td>saber</td><td class="hl">sepa</td><td>sepan</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <aside class="note reveal"><strong>Why the accent on dé?</strong> It separates the command <em>dé</em> (give) from the preposition <em>de</em> (of/from). Once you attach a single pronoun the accent usually drops: <em>deme</em>.</aside>
+    </section>
+
+    <!-- 6. PRONOUNS -->
+    <section class="chapter" id="pronouns" aria-labelledby="h-pro">
+      <p class="chapter__num">06</p>
+      <h2 id="h-pro">Pronoun placement</h2>
+      <p class="lead reveal">Where object and reflexive pronouns go depends on one thing: is the command affirmative or negative?</p>
+      <div class="split reveal">
+        <div class="split__col">
+          <p class="split__label">Affirmative → attach</p>
+          <p class="split__big">dí<u>me</u><u>lo</u> · cóm<span>pra</span><u>lo</u></p>
+          <p>Pronouns glue onto the <strong>end</strong> of the verb. Add a written accent to keep the stress where it was: <em>siéntese, levántense.</em></p>
+        </div>
+        <div class="split__col">
+          <p class="split__label">Negative → in front</p>
+          <p class="split__big">no <u>me</u> <u>lo</u> digas</p>
+          <p>Pronouns go <strong>between</strong> <em>no</em> and the verb, as separate words: <em>no lo compre, no te sientes.</em></p>
+        </div>
+      </div>
+      <p class="reveal"><strong>Order:</strong> reflexive → indirect → direct (“RID”). And when <em>le/les</em> meets <em>lo/la/los/las</em>, it becomes <strong>se</strong>: <em>dáselo</em>, not <s>dálelo</s>.</p>
+
+      <div class="demo reveal" id="pronounDemo">
+        <div class="demo__head">
+          <p class="demo__title">Add the pronoun, watch the accent appear</p>
+          <div class="seg" role="radiogroup" aria-label="Affirmative or negative">
+            <button type="button" role="radio" aria-checked="true" data-polarity="pos">Affirmative</button>
+            <button type="button" role="radio" aria-checked="false" data-polarity="neg">Negative</button>
+          </div>
+        </div>
+        <div class="demo__controls">
+          <label class="field"><span>Command</span>
+            <select id="demoVerb"></select>
+          </label>
+          <div class="field"><span>Indirect object</span><div class="pills" id="demoIO"></div></div>
+          <div class="field"><span>Direct object</span><div class="pills" id="demoDO"></div></div>
+        </div>
+        <div class="demo__stage" aria-live="polite">
+          <p class="demo__word" id="demoWord"></p>
+          <p class="demo__syll" id="demoSyll"></p>
+          <p class="demo__gloss" id="demoGloss"></p>
+          <p class="demo__why" id="demoWhy"></p>
+        </div>
+      </div>
+
+      <h3 class="reveal">The accent rule, simply</h3>
+      <p class="reveal">Count syllables from the end. If the stressed syllable lands <strong>third from the end or earlier</strong>, it needs a written accent. That’s why <em>di + me = dime</em> (no accent) but <em>di + me + lo = dímelo</em>.</p>
+      <div class="table-wrap reveal">
+        <table class="table">
+          <thead><tr><th>Reflexive verb</th><th>Tú +</th><th>Tú −</th><th>Usted +</th><th>Ustedes +</th></tr></thead>
+          <tbody>
+            <tr><td>sentarse</td><td class="hl">siéntate</td><td>no te sientes</td><td class="hl">siéntese</td><td class="hl">siéntense</td></tr>
+            <tr><td>levantarse</td><td class="hl">levántate</td><td>no te levantes</td><td class="hl">levántese</td><td class="hl">levántense</td></tr>
+            <tr><td>ponerse</td><td class="hl">ponte</td><td>no te pongas</td><td class="hl">póngase</td><td class="hl">pónganse</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. COMPARE -->
+    <section class="chapter chapter--wide" id="compare" aria-labelledby="h-cmp">
+      <p class="chapter__num">07</p>
+      <h2 id="h-cmp">Side by side</h2>
+      <p class="lead reveal">Here is the whole system on one screen. Notice that three of the four columns are the subjunctive. Only affirmative tú is different.</p>
+      <div class="table-wrap reveal">
+        <table class="table table--compare">
+          <thead><tr><th></th><th>Tú +</th><th>Tú −</th><th>Usted +</th><th>Usted −</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">hablar <small>-ar</small></th><td class="pres">habla</td><td>no hables</td><td>hable</td><td>no hable</td></tr>
+            <tr><th scope="row">comer <small>-er</small></th><td class="pres">come</td><td>no comas</td><td>coma</td><td>no coma</td></tr>
+            <tr><th scope="row">escribir <small>-ir</small></th><td class="pres">escribe</td><td>no escribas</td><td>escriba</td><td>no escriba</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="legend reveal"><span class="legend__sw legend__sw--pres"></span> present (él/ella) <span class="legend__sw"></span> present subjunctive</p>
+
+      <h3 class="reveal">Irregulars at a glance</h3>
+      <div class="table-wrap reveal">
+        <table class="table table--compare table--dense">
+          <thead><tr><th></th><th>Tú +</th><th>Tú −</th><th>Usted +</th><th>Usted −</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">decir</th><td class="pres">di</td><td>no digas</td><td>diga</td><td>no diga</td></tr>
+            <tr><th scope="row">hacer</th><td class="pres">haz</td><td>no hagas</td><td>haga</td><td>no haga</td></tr>
+            <tr><th scope="row">ir</th><td class="pres">ve</td><td>no vayas</td><td>vaya</td><td>no vaya</td></tr>
+            <tr><th scope="row">poner</th><td class="pres">pon</td><td>no pongas</td><td>ponga</td><td>no ponga</td></tr>
+            <tr><th scope="row">salir</th><td class="pres">sal</td><td>no salgas</td><td>salga</td><td>no salga</td></tr>
+            <tr><th scope="row">ser</th><td class="pres">sé</td><td>no seas</td><td>sea</td><td>no sea</td></tr>
+            <tr><th scope="row">tener</th><td class="pres">ten</td><td>no tengas</td><td>tenga</td><td>no tenga</td></tr>
+            <tr><th scope="row">venir</th><td class="pres">ven</td><td>no vengas</td><td>venga</td><td>no venga</td></tr>
+            <tr><th scope="row">dar</th><td class="pres">da</td><td>no des</td><td>dé</td><td>no dé</td></tr>
+            <tr><th scope="row">estar</th><td class="pres">está</td><td>no estés</td><td>esté</td><td>no esté</td></tr>
+            <tr><th scope="row">saber</th><td class="pres">sabe</td><td>no sepas</td><td>sepa</td><td>no sepa</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 8. BONUS -->
+    <section class="chapter" id="bonus" aria-labelledby="h-bonus">
+      <p class="chapter__num">08</p>
+      <h2 id="h-bonus">Bonus forms</h2>
+      <div class="bonus">
+        <article class="bonus__box reveal">
+          <p class="badge">You’ll hear this in Spain</p>
+          <h3>Vosotros commands</h3>
+          <p>Spain uses <em>vosotros</em> for an informal group (Latin America uses ustedes).</p>
+          <ul class="kv">
+            <li><span>Affirmative</span><b>infinitive: -r → -d</b></li>
+            <li><span></span><em>hablad · comed · escribid</em></li>
+            <li><span>Negative</span><b>no + subjunctive -éis / -áis</b></li>
+            <li><span></span><em>no habléis · no comáis · no escribáis</em></li>
+          </ul>
+          <p class="small">Reflexive: drop the -d before <em>os</em>: <em>sentaos, levantaos</em> (but <em>idos</em> from irse).</p>
+        </article>
+        <article class="bonus__box reveal">
+          <p class="badge badge--soft">“Let’s…”</p>
+          <h3>Nosotros commands</h3>
+          <p>Use the nosotros subjunctive to say <em>let’s</em>.</p>
+          <ul class="kv">
+            <li><span>Let’s…</span><em>hablemos · comamos · escribamos</em></li>
+            <li><span>Let’s not…</span><em>no hablemos · no comamos</em></li>
+            <li><span>Let’s go</span><em>vamos</em> (but <em>no vayamos</em>)</li>
+          </ul>
+          <p class="small">Reflexive: drop the final -s before <em>nos</em>: <em>sentemos + nos → sentémonos.</em></p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 9. MISTAKES -->
+    <section class="chapter" id="mistakes" aria-labelledby="h-mis">
+      <p class="chapter__num">09</p>
+      <h2 id="h-mis">Common mistakes</h2>
+      <div class="mistakes">
+        <article class="mistake reveal">
+          <h3>Forgetting the accent on attached pronouns</h3>
+          <p class="mistake__pair"><span class="bad">compralo</span><span class="good">cómpralo</span></p>
+          <p>Attaching <em>lo</em> pushes the stress to the third-to-last syllable. Write the accent.</p>
+        </article>
+        <article class="mistake reveal">
+          <h3>Using the affirmative tú form in a negative</h3>
+          <p class="mistake__pair"><span class="bad">no habla</span><span class="good">no hables</span></p>
+          <p>Negative tú is always the subjunctive. <em>No habla</em> means “he doesn’t talk.”</p>
+        </article>
+        <article class="mistake reveal">
+          <h3>Mixing tú and usted in one sentence</h3>
+          <p class="mistake__pair"><span class="bad">Siéntese y abre tu libro</span><span class="good">Siéntese y abra su libro</span></p>
+          <p>Pick one level of formality and keep it for the verbs <em>and</em> the possessives (tu/su).</p>
+        </article>
+        <article class="mistake reveal">
+          <h3>Putting pronouns after a negative command</h3>
+          <p class="mistake__pair"><span class="bad">no dígamelo</span><span class="good">no me lo diga</span></p>
+          <p>Negative = pronouns in front, as separate words, with no accent needed.</p>
+        </article>
+        <article class="mistake reveal">
+          <h3>Forgetting -car / -gar / -zar spelling</h3>
+          <p class="mistake__pair"><span class="bad">no tocas</span><span class="good">no toques</span></p>
+          <p>The c becomes qu, the g becomes gu, and the z becomes c before e.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 10. PRACTICE -->
+    <section class="chapter chapter--wide" id="practice" aria-labelledby="h-prac">
+      <p class="chapter__num">10</p>
+      <h2 id="h-prac">Practice</h2>
+      <p class="lead reveal">Pick a mode. Answers are checked instantly with the rule explained. Your best streaks are saved on this device.</p>
+
+      <div class="practice reveal" id="practiceApp">
+        <div class="practice__modes" role="tablist" aria-label="Practice modes">
+          <button role="tab" aria-selected="true" data-mode="drill">Conjugation drill</button>
+          <button role="tab" aria-selected="false" data-mode="pronoun">Pronoun placement</button>
+          <button role="tab" aria-selected="false" data-mode="situation">Situations</button>
+          <button role="tab" aria-selected="false" data-mode="speed">Irregulars speed round</button>
+        </div>
+
+        <div class="practice__bar">
+          <div class="stat"><span>Score</span><b id="pScore">0</b></div>
+          <div class="stat"><span>Streak</span><b id="pStreak">0</b></div>
+          <div class="stat"><span>Best</span><b id="pBest">0</b></div>
+          <div class="stat stat--timer" id="pTimerWrap" hidden><span>Time</span><b id="pTimer">60</b></div>
+          <label class="toggle">
+            <input type="checkbox" id="pLenient">
+            <span class="toggle__track"><span class="toggle__thumb"></span></span>
+            <span>Accept answers without accents</span>
+          </label>
+        </div>
+
+        <div class="practice__card" id="pCard">
+          <p class="practice__kicker" id="pKicker"></p>
+          <p class="practice__prompt" id="pPrompt"></p>
+          <p class="practice__sub" id="pSub"></p>
+          <form class="practice__form" id="pForm" autocomplete="off">
+            <input class="practice__input" id="pInput" type="text" spellcheck="false" autocapitalize="off" aria-label="Your answer" placeholder="Type the command…">
+            <button class="btn btn--primary" type="submit" id="pSubmit">Check</button>
+          </form>
+          <div class="accents" aria-label="Accent keyboard">
+            <button type="button">á</button><button type="button">é</button><button type="button">í</button><button type="button">ó</button><button type="button">ú</button><button type="button">ñ</button><button type="button">ü</button><button type="button">¡</button><button type="button">¿</button>
+          </div>
+          <div class="feedback" id="pFeedback" aria-live="polite"></div>
+          <div class="speed-start" id="pSpeedStart" hidden>
+            <p>Sixty seconds. Every irregular form: tú, usted, affirmative and negative. How many can you get?</p>
+            <button class="btn btn--primary" type="button" id="pSpeedGo">Start the clock</button>
+          </div>
+        </div>
+        <p class="practice__foot">Press <kbd>Enter</kbd> to check and <kbd>Enter</kbd> again for the next question.</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Spanish 2 · A Guide To Informal/Formal Commands</p>
+      <p class="footer__small">Works offline once loaded. Your practice scores stay on this device.</p>
+    </footer>
+  </main>
+</div>
+
+<!-- The maraca -->
+<button class="maraca" id="maraca" type="button" aria-label="¡Olé!" title="¡Olé!">
+  <svg viewBox="0 0 40 40" aria-hidden="true">
+    <g class="maraca__body">
+      <path class="maraca__handle" d="M16 24 7.5 32.5"/>
+      <ellipse class="maraca__head" cx="23.5" cy="16.5" rx="9" ry="11" transform="rotate(45 23.5 16.5)"/>
+      <path class="maraca__band" d="M17.2 14.6c2.6 2.8 5.4 5.6 8.2 8.2"/>
+      <path class="maraca__band maraca__band--b" d="M20.4 10.8c2.8 2.6 5.8 5.6 8.6 8.6"/>
+      <circle class="maraca__dot" cx="26.8" cy="12.4" r="1.2"/>
+    </g>
+  </svg>
+</button>
+
+<!-- Transition + hub mount -->
+<canvas class="dissolve" id="dissolve" aria-hidden="true"></canvas>
+<div id="arcadeRoot" hidden></div>
+
+<script src="js/guide.js" defer></script>
+<script src="js/practice.js" defer></script>
+<script src="js/maraca.js" defer></script>
+</body>
+</html>

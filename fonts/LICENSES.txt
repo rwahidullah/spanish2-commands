@@ -1,0 +1,6 @@
+Fonts bundled for offline use. All are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org):
+- Fraunces (The Fraunces Project Authors)
+- Inter (The Inter Project Authors)
+- Press Start 2P (CodeMan38)
+- VT323 (Peter Hull)
+Files were taken from the @fontsource npm packages (latin subset).
