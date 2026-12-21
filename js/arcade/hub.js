@@ -121,7 +121,7 @@
       if (e.key === 'Escape') { e.preventDefault(); closePanel(); }
       return;
     }
-    if (current) return;
+    if (current || el.choose) return;
     const tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
     if (e.key === 'Escape') { e.preventDefault(); back(); return; }
@@ -134,14 +134,52 @@
   }
 
   /* ---------- Launching games ---------- */
+  // Before a game opens, ask how it will be played: keyboard, or on-screen touch controls
+  const ICON_KEYS = '<svg viewBox="0 0 36 24" aria-hidden="true" shape-rendering="crispEdges"><rect x="1" y="4" width="34" height="18" fill="#1d1638" stroke="#8d82ad" stroke-width="2"/><g fill="#f4efff"><rect x="5" y="8" width="4" height="3"/><rect x="11" y="8" width="4" height="3"/><rect x="17" y="8" width="4" height="3"/><rect x="23" y="8" width="4" height="3"/><rect x="29" y="8" width="2" height="3"/><rect x="5" y="13" width="4" height="3"/><rect x="11" y="13" width="4" height="3"/><rect x="17" y="13" width="4" height="3"/><rect x="23" y="13" width="8" height="3"/><rect x="10" y="18" width="16" height="2"/></g></svg>';
+  const ICON_TOUCH = '<svg viewBox="0 0 36 24" aria-hidden="true" shape-rendering="crispEdges"><rect x="2" y="1" width="32" height="22" rx="3" fill="#1d1638" stroke="#8d82ad" stroke-width="2"/><rect x="6" y="5" width="24" height="14" fill="#0d0a1a"/><circle cx="11" cy="14" r="3" fill="none" stroke="#3df2ff" stroke-width="1.5"/><circle cx="24" cy="15" r="2" fill="#ffd23f"/><circle cx="27" cy="11" r="2" fill="#ff3b4a"/></svg>';
   function launch(id) {
     const g = ARC.games[id];
-    if (!g || current) return;
+    if (!g || current || el.choose) return;
     ARC.audio.ensure();
     ARC.audio.sfx('confirm');
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    const pick = S().lastMode || (coarse ? 'touch' : 'keys');
+    const box = h(`<div class="arc__choose" role="dialog" aria-modal="true" aria-labelledby="chooseT">
+      <div class="pnl choose">
+        <h2 class="pnl__title" id="chooseT">How are you playing?</h2>
+        <p class="choose__game">${esc(g.title)}</p>
+        <div class="choose__opts">
+          <button class="choose__opt${pick === 'keys' ? ' is-default' : ''}" type="button" data-mode="keys">${ICON_KEYS}Keyboard mode<small>Keyboard with a trackpad or mouse</small></button>
+          <button class="choose__opt${pick === 'touch' ? ' is-default' : ''}" type="button" data-mode="touch">${ICON_TOUCH}iPad / mobile mode<small>On-screen buttons and a thumb pad</small></button>
+        </div>
+        <div class="choose__foot"><button class="arc-btn" type="button" data-mode="cancel">Cancel</button></div>
+      </div></div>`);
+    const close = () => { box.remove(); el.choose = null; };
+    const choose = mode => {
+      close();
+      if (mode === 'cancel') { ARC.audio.sfx('back'); setFocus(CABS.indexOf(id), true); return; }
+      S().lastMode = mode; ARC.persist();
+      startGame(id, mode === 'touch');
+    };
+    box.addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) choose(b.dataset.mode); else if (e.target === box) choose('cancel'); });
+    box.addEventListener('keydown', e => {
+      const opts = [...box.querySelectorAll('.choose__opt')];
+      const i = opts.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); choose('cancel'); }
+      else if (/^Arrow(Left|Right|Up|Down)$/.test(e.key) && i >= 0) { e.preventDefault(); e.stopPropagation(); opts[(i + 1) % 2].focus(); ARC.audio.sfx('select'); }
+    });
+    el.choose = box;
+    el.arc.appendChild(box);
+    box.querySelector(`[data-mode="${pick}"]`).focus();
+  }
+  function startGame(id, touch) {
+    const g = ARC.games[id];
     current = id;
+    ARC.input.setTouchMode(touch);
     el.stage.hidden = false;
+    el.stage.classList.toggle('is-touch', touch);
     if (!stage) stage = new ARC.Stage(el.stage);
+    if (touch && ARC.touch) ARC.touch.mount(el.stage, id);
     stage.resize();
     const game = g.create({ exit: exitGame, openSettings: cb => openPanel('settings', cb), openKeys: cb => openPanel('keys', cb) });
     stage.run(game);
@@ -149,6 +187,9 @@
   function exitGame() {
     if (!current) return;
     stage.stop();
+    if (ARC.touch) ARC.touch.unmount();
+    ARC.input.setTouchMode(false);
+    el.stage.classList.remove('is-touch', 'is-portrait');
     el.stage.hidden = true;
     const prev = current;
     current = null;

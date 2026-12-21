@@ -52,7 +52,7 @@
   function freshSave() {
     return {
       v: 1,
-      settings: { master: 0.7, soundOn: false, music: true, sfx: true, scanlines: true, reduceShake: false, autoAim: false, binds: JSON.parse(JSON.stringify(DEFAULT_BINDS)) },
+      settings: { master: 0.7, soundOn: false, music: true, sfx: true, scanlines: true, reduceShake: false, autoAim: false, lastMode: '', binds: JSON.parse(JSON.stringify(DEFAULT_BINDS)) },
       stats: { runs: 0, johns: 0, timePlayed: 0, kickRuns: 0, kickMeters: 0 },
       johns: { tutorialDone: false, stateUnlocked: false, highs: { warmup: [], race: [], hill: [], state: [] }, counters: { seaSalt: 0 }, bestRoom: 0, lastDiff: 'race' },
       kick: { highs: { jv: [], varsity: [], elite: [] }, dists: { jv: [], varsity: [], elite: [] }, counters: {}, bestDist: 0, lastDiff: 'varsity' },
@@ -348,6 +348,9 @@
   /* ======================= Input ======================= */
   const input = ARC.input = (function () {
     const keys = new Set(), pressed = new Set();
+    // On-screen touch controls feed actions straight in ('johns:jump', 'menu:confirm', ...)
+    const tDown = new Set(), tPressed = new Set();
+    let touchMode = false;
     let typed = [];
     const mouse = { x: W / 2, y: H / 2, down: false, pressed: false, right: false, wheel: 0, moved: false, inside: false };
     let canvas = null, active = false, capture = null;
@@ -382,9 +385,12 @@
     }
     function attach(c) {
       canvas = c;
-      c.addEventListener('mousemove', e => { toCanvas(e); mouse.moved = true; });
-      c.addEventListener('mousedown', e => { toCanvas(e); if (e.button === 0) { mouse.down = true; mouse.pressed = true; } if (e.button === 2) mouse.right = true; c.focus(); });
-      addEventListener('mouseup', e => { if (e.button === 0) mouse.down = false; if (e.button === 2) mouse.right = false; });
+      // Pointer events cover mouse, trackpad, pen and finger taps alike
+      c.addEventListener('pointermove', e => { toCanvas(e); mouse.moved = true; });
+      c.addEventListener('pointerdown', e => { toCanvas(e); if (e.button === 0) { mouse.down = true; mouse.pressed = true; } if (e.button === 2) mouse.right = true; if (e.pointerType !== 'mouse') e.preventDefault(); c.focus(); });
+      const up = e => { if (e.button === 0 || e.type === 'pointercancel') mouse.down = false; if (e.button === 2) mouse.right = false; };
+      addEventListener('pointerup', up);
+      addEventListener('pointercancel', up);
       c.addEventListener('contextmenu', e => e.preventDefault());
       c.addEventListener('wheel', e => { e.preventDefault(); mouse.wheel += Math.sign(e.deltaY); }, { passive: false });
       c.addEventListener('mouseleave', () => { mouse.inside = false; });
@@ -395,6 +401,7 @@
     function down(game, action) {
       const b = binds(game)[action];
       if (b && (keys.has(b[0]) || (b[1] && keys.has(b[1])))) return true;
+      if (tDown.has(game + ':' + action)) return true;
       const p = PAD[game] && PAD[game][action];
       if (p && p.some(padBtn)) return true;
       if (pad && game === 'johns') {
@@ -408,6 +415,7 @@
     function hit(game, action) {
       const b = binds(game)[action];
       if (b && (pressed.has(b[0]) || (b[1] && pressed.has(b[1])))) return true;
+      if (tPressed.has(game + ':' + action)) return true;
       const p = PAD[game] && PAD[game][action];
       if (p && p.some(padBtnPressed)) return true;
       if (pad && game === 'kick') {
@@ -418,6 +426,7 @@
     }
     function menu(action) {
       if (MENU[action].some(c => pressed.has(c))) return true;
+      if (tPressed.has('menu:' + action)) return true;
       if (PAD.menu[action].some(padBtnPressed)) return true;
       if (pad) {
         const ay = pad.axes[1], ax = pad.axes[0];
@@ -441,7 +450,7 @@
       } else padAim.active = false;
     }
     function endTick() {
-      pressed.clear(); typed = [];
+      pressed.clear(); typed = []; tPressed.clear();
       mouse.pressed = false; mouse.wheel = 0;
       padPrev = Object.assign({}, padNow);
       if (pad) { padPrev.ax = pad.axes[0]; padPrev.ay = pad.axes[1]; }
@@ -450,12 +459,17 @@
       attach, down, hit, menu, poll, endTick, mouse, padAim,
       get pad() { return pad; },
       get typed() { return typed; },
-      anyPressed: () => pressed.size > 0 || mouse.pressed || Object.keys(padNow).some(k => padNow[k] && !padPrev[k]),
+      anyPressed: () => pressed.size > 0 || tPressed.size > 0 || mouse.pressed || Object.keys(padNow).some(k => padNow[k] && !padPrev[k]),
       keyPressed: code => pressed.has(code),
-      setActive(v) { active = v; if (!v) { keys.clear(); pressed.clear(); } },
+      touchMenu: a => tPressed.has('menu:' + a),
+      touchPress(id) { if (!tDown.has(id)) tPressed.add(id); tDown.add(id); },
+      touchRelease(id) { tDown.delete(id); },
+      get touchMode() { return touchMode; },
+      setTouchMode(v) { touchMode = !!v; tDown.clear(); tPressed.clear(); },
+      setActive(v) { active = v; if (!v) { keys.clear(); pressed.clear(); tDown.clear(); tPressed.clear(); } },
       captureNext(cb) { capture = cb; },
       cancelCapture() { capture = null; },
-      clear() { keys.clear(); pressed.clear(); mouse.down = false; }
+      clear() { keys.clear(); pressed.clear(); tDown.clear(); tPressed.clear(); mouse.down = false; }
     };
   })();
   ARC.keyName = function (code, ascii) {
@@ -645,11 +659,11 @@
         const i = ALPHA.indexOf(up);
         if (i >= 0) { this.letters[this.pos] = i; audio.sfx('select'); if (this.pos < 2) this.pos++; else this.finish(); return; }
       }
-      if (input.keyPressed('ArrowUp') || (input.pad && input.menu('up'))) { this.letters[this.pos] = (this.letters[this.pos] + 1) % ALPHA.length; audio.sfx('select'); }
-      if (input.keyPressed('ArrowDown') || (input.pad && input.menu('down'))) { this.letters[this.pos] = (this.letters[this.pos] + ALPHA.length - 1) % ALPHA.length; audio.sfx('select'); }
-      if (input.keyPressed('ArrowLeft') || (input.pad && input.menu('left'))) { this.pos = Math.max(0, this.pos - 1); audio.sfx('select'); }
-      if (input.keyPressed('ArrowRight') || (input.pad && input.menu('right'))) { this.pos = Math.min(2, this.pos + 1); audio.sfx('select'); }
-      if (input.keyPressed('Enter') || (input.pad && input.menu('confirm'))) { if (this.pos < 2) { this.pos++; audio.sfx('select'); } else this.finish(); }
+      if (input.keyPressed('ArrowUp') || (input.pad && input.menu('up')) || input.touchMenu('up')) { this.letters[this.pos] = (this.letters[this.pos] + 1) % ALPHA.length; audio.sfx('select'); }
+      if (input.keyPressed('ArrowDown') || (input.pad && input.menu('down')) || input.touchMenu('down')) { this.letters[this.pos] = (this.letters[this.pos] + ALPHA.length - 1) % ALPHA.length; audio.sfx('select'); }
+      if (input.keyPressed('ArrowLeft') || (input.pad && input.menu('left')) || input.touchMenu('left')) { this.pos = Math.max(0, this.pos - 1); audio.sfx('select'); }
+      if (input.keyPressed('ArrowRight') || (input.pad && input.menu('right')) || input.touchMenu('right')) { this.pos = Math.min(2, this.pos + 1); audio.sfx('select'); }
+      if (input.keyPressed('Enter') || (input.pad && input.menu('confirm')) || input.touchMenu('confirm')) { if (this.pos < 2) { this.pos++; audio.sfx('select'); } else this.finish(); }
     }
     finish() { this.done = true; ARC.save.lastInitials = this.value; ARC.persist(); audio.sfx('confirm'); }
     render(ctx, cx, y) {
@@ -690,11 +704,18 @@
       this.resize();
     }
     resize() {
-      const aw = this.host.clientWidth || innerWidth, ah = this.host.clientHeight || innerHeight;
+      const aw = this.host.clientWidth || innerWidth;
+      let ah = this.host.clientHeight || innerHeight;
+      // Touch play held upright: game on top, thumb controls in the space below it
+      const portrait = input.touchMode && aw < ah;
+      this.host.classList.toggle('is-portrait', portrait);
+      if (portrait) ah -= Math.min(ah * 0.45, 340);
       const fit = Math.min(aw / W, ah / H);
       const s = fit >= 2 && Math.floor(fit) / fit > 0.86 ? Math.floor(fit) : fit;
       this.canvas.style.width = Math.floor(W * s) + 'px';
       this.canvas.style.height = Math.floor(H * s) + 'px';
+      // upright: center the game in the space above the controls
+      this.canvas.style.marginTop = portrait ? Math.max(0, Math.floor((ah - H * s) / 2)) + 'px' : '';
     }
     run(game) {
       this.game = game;

@@ -9,7 +9,8 @@
   const PX = 20;            // pixels per meter
   const PLX = 112;          // player's screen x
   const LANE_GAP = 24;
-  const k = a => ARC.keyName(ARC.save.settings.binds[G][a][0], true);
+  // the key (or, in touch mode, the on-screen button) for an action, as shown in prompts
+  const k = a => input.touchMode && ARC.TOUCH_LABELS ? ARC.TOUCH_LABELS[G][a] : ARC.keyName(ARC.save.settings.binds[G][a][0], true);
 
   const DIFFS = {
     jv: { key: 'jv', name: 'JV', sub: 'Easy', base: 7.4, gap: [170, 290], rivalCut: 0.35, tele: 1.05, rivals: 2, double: 0.08, score: 0.75, desc: ['Fewer obstacles, gentle rivals.', 'Score x0.75'] },

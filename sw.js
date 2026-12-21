@@ -1,10 +1,10 @@
 /* Offline support: everything is cached on the first visit, arcade included. */
-const CACHE = 'mandatos-v2';
+const CACHE = 'mandatos-v3';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'icons/icon.svg',
   'css/guide.css', 'css/arcade.css',
   'js/guide.js', 'js/practice.js', 'js/maraca.js',
-  'js/arcade/core.js', 'js/arcade/sprites.js', 'js/arcade/hub.js', 'js/arcade/johns-world.js', 'js/arcade/johns.js', 'js/arcade/kick.js',
+  'js/arcade/core.js', 'js/arcade/sprites.js', 'js/arcade/hub.js', 'js/arcade/touch.js', 'js/arcade/johns-world.js', 'js/arcade/johns.js', 'js/arcade/kick.js',
   'fonts/fraunces.woff2', 'fonts/fraunces-italic.woff2', 'fonts/inter.woff2', 'fonts/press-start-2p.woff2', 'fonts/vt323.woff2'
 ];
 self.addEventListener('install', e => {

@@ -8,7 +8,8 @@
   const CREDIT = 'a Will & Jayson production';
   const RED = '#ff3b4a', REDA = 'rgba(255,59,74,';
   const txt = ARC.text, tiny = ARC.tiny;
-  const k = a => ARC.keyName(ARC.save.settings.binds[G][a][0], true);
+  // the key (or, in touch mode, the on-screen button) for an action, as shown in prompts
+  const k = a => input.touchMode && ARC.TOUCH_LABELS ? ARC.TOUCH_LABELS[G][a] : ARC.keyName(ARC.save.settings.binds[G][a][0], true);
 
   /* small pixel icons */
   const ICON = {
@@ -160,9 +161,9 @@
       { say: [{ text: 'Nice. Now aim. Your mouse aims, and Will turns to face it.' }, { text: 'On a trackpad? Turn on auto-aim in Settings. It locks onto the nearest John.' }] },
       { task: 'aim', prompt: () => 'AIM  move the mouse around', done: p => p.aimTotal > 2.2 || ARC.save.settings.autoAim || input.padAim.active },
       { say: [{ text: 'See that cardboard John? Light him up.' }], after: () => spawnDummy() },
-      { task: 'shoot', prompt: () => 'SHOOT  [CLICK] or [' + k('shoot') + ']', done: () => Wd.dummy && Wd.dummy.dead },
+      { task: 'shoot', prompt: () => input.touchMode ? 'SHOOT  hold [' + k('shoot') + ']  it aims for you' : 'SHOOT  [CLICK] or [' + k('shoot') + ']', done: () => Wd.dummy && Wd.dummy.dead },
       { say: [{ text: 'I packed you a second blaster. Swap between them.' }] },
-      { task: 'swap', prompt: () => 'SWAP WEAPON  [' + k('swapPrev') + '] [' + k('swapNext') + '] or scroll', done: p => p.swapped },
+      { task: 'swap', prompt: () => input.touchMode ? 'SWAP WEAPON  [' + k('swapNext') + ']' : 'SWAP WEAPON  [' + k('swapPrev') + '] [' + k('swapNext') + '] or scroll', done: p => p.swapped },
       { say: [{ text: 'Johns drop loot. Some of it you pick up yourself. Grab that launcher.' }], after: () => { Wd.pickups.push(mkPickup('weapon', Wd.player.x + 70, Wd.player.y, { weapon: 'band' })); } },
       { task: 'pickup', prompt: () => 'PICK UP  [' + k('interact') + ']  stand on the item', done: p => p.picked },
       { say: [{ text: 'Oof, you scraped your knee on that dash. Here, take a medkit.' }], after: () => { const p = Wd.player; p.hp = Math.max(1, p.maxHp - 1); p.medkits = 1; addNum(p.x + 4, p.y - 6, '-1', RED); } },
@@ -393,18 +394,27 @@
         puff(j.x + j.w / 2, j.y + 10, '#b48cff', 10);
         j.x = tl.ghost.x; j.y = tl.ghost.y; j.vx = 0; j.vy = 0; j.facing = tl.ghost.facing;
         puff(j.x + j.w / 2, j.y + 10, '#b48cff', 10);
-        tl.active = true; j.anim = 'punch'; audio.sfx('blink');
+        tl.active = true; j.vx = j.facing * 200; j.anim = 'punch'; audio.sfx('blink');
       }
       else if (a === 'boss') bossAttack(j);
     }
     function updateAttack(j, dt, dtj) {
       const a = j.d.atk, tl = j.tele;
-      if (tl && tl.active && tl.zone && overlapHurt(tl.zone)) hurtPlayer(j.type === 'big' ? 'boss' : 'john');
+      // The red zone is only the warning. What hurts is the John himself (plus a short fist reach)
+      // as he moves through that zone, so a hit always lines up with the body you can see.
+      if (tl && tl.active && tl.zone) { const sb = strikeBox(j); if (sb && overlapHurt(sb)) hurtPlayer(j.type === 'big' ? 'boss' : 'john'); }
       if (a === 'lunge' || a === 'bash') { j.vx = U.approach(j.vx, 0, 900 * dt); if (j.t > 0.22) endAttack(j); }
       else if (a === 'charge') { if (Math.abs(j.x - j.chargeStart) > 120 || j.hitWall || j.t > 0.6 || (!groundAhead(j, j.facing) && j.onGround)) { j.vx = 0; endAttack(j); } }
       else if (a === 'lob' || a === 'snipe') { if (j.t > 0.25) endAttack(j); }
-      else if (a === 'blink') { if (j.t > 0.2) endAttack(j); }
+      else if (a === 'blink') { j.vx = U.approach(j.vx, 0, 900 * dt); if (j.t > 0.2) endAttack(j); }
       else if (a === 'boss') bossUpdate(j, dt);
+    }
+    const STRIKE_REACH = { lunge: 10, bash: 14, blink: 14, charge: 4, boss: 4 };
+    function strikeBox(j) {
+      const r = STRIKE_REACH[j.d.atk] || 6, z = j.tele.zone;
+      const b = j.facing > 0 ? { x: j.x, y: j.y, w: j.w + r, h: j.h } : { x: j.x - r, y: j.y, w: j.w + r, h: j.h };
+      const x = Math.max(b.x, z.x), y = Math.max(b.y, z.y), x2 = Math.min(b.x + b.w, z.x + z.w), y2 = Math.min(b.y + b.h, z.y + z.h);
+      return x2 > x && y2 > y ? { x, y, w: x2 - x, h: y2 - y } : null;
     }
     function endAttack(j) { j.state = 'recover'; j.t = 0; j.tele = null; }
     function updateDemo(j, dt, dx) {
@@ -660,7 +670,11 @@
     }
 
     /* ---------- Shop ---------- */
-    function skillCost(s) { return Math.round(JW.SKILLS[s].cost * (1 + 0.25 * R.shopIndex)); }
+    // Shop prices: doubled from the first tuning, since a run usually reaches the shop with ~90 tokens
+    const SHOP_MULT = 2;
+    function skillCost(s) { return Math.round(JW.SKILLS[s].cost * SHOP_MULT * (1 + 0.25 * R.shopIndex)); }
+    const medCost = ped => (6 + ped.bought * 3) * SHOP_MULT;
+    const rerollCost = ped => (3 + ped.n * 2) * SHOP_MULT;
     function buy(ped) {
       const p = Wd.player;
       if (ped.kind === 'skill') {
@@ -674,13 +688,13 @@
         Wd.shopBuys++;
         if (Wd.shopBuys >= 3) ARC.unlock('j_shopper');
       } else if (ped.kind === 'med') {
-        const c = 6 + ped.bought * 3;
+        const c = medCost(ped);
         if (ped.stock <= 0) { audio.sfx('deny'); return; }
         if (p.medkits >= 3) { audio.sfx('deny'); addNum(ped.x + 8, ped.y - 30, 'FULL', RED); return; }
         if (R.tokens < c) { audio.sfx('deny'); addNum(ped.x + 8, ped.y - 30, 'NEED ' + c, RED); return; }
         R.tokens -= c; ped.stock--; ped.bought++; p.medkits++; audio.sfx('buy'); checkHoarder();
       } else if (ped.kind === 'reroll') {
-        const c = 3 + ped.n * 2;
+        const c = rerollCost(ped);
         if (R.tokens < c) { audio.sfx('deny'); addNum(ped.x + 8, ped.y - 30, 'NEED ' + c, RED); return; }
         R.tokens -= c; ped.n++;
         const owned = new Set(Wd.pedestals.filter(q => q.kind === 'skill' && !q.sold).map(q => q.skill));
@@ -827,7 +841,7 @@
       if (p.mouseSeen > 0) p.mouseSeen -= 1 / 60;
       let ang = null;
       if (input.padAim.active) { ang = Math.atan2(input.padAim.y, input.padAim.x); p.aimSrc = 'pad'; }
-      else if (ARC.save.settings.autoAim) {
+      else if (ARC.save.settings.autoAim || input.touchMode) {
         let best = null, bd = 300;
         for (const j of Wd.johns) { if (j.dead || j.state === 'spawn') continue; const jx = j.x + j.w / 2, jy = j.y + j.h * 0.4; const d = Math.hypot(jx - sx, jy - sy); if (d < bd && los(sx, sy, jx, jy)) { bd = d; best = { x: jx, y: jy }; } }
         if (!best && Wd.dummy && !Wd.dummy.dead) best = { x: Wd.dummy.x + 5, y: Wd.dummy.y + 8 };
@@ -1590,10 +1604,10 @@
         if (ped.stock <= 0) { tiny(ctx, 'OUT', x + 8, y - 22, '#8d82ad', 'center'); return; }
         ctx.drawImage(ICON.med, x + 4, y - 24 + bob);
         tiny(ctx, 'x' + ped.stock, x + 8, y - 44, '#ff8a9a', 'center');
-        drawCost(ctx, x + 8, y - 36, 6 + ped.bought * 3);
+        drawCost(ctx, x + 8, y - 36, medCost(ped));
       } else {
         txt(ctx, '?', x + 4, y - 26 + bob, { color: '#3df2ff', outline: '#000' });
-        drawCost(ctx, x + 8, y - 36, 3 + ped.n * 2);
+        drawCost(ctx, x + 8, y - 36, rerollCost(ped));
       }
     }
     function drawCost(ctx, x, y, c) { ctx.drawImage(ICON.token, x - 10, y - 1); tiny(ctx, String(c), x - 1, y, R.tokens >= c ? '#ffd23f' : '#ff6a6a'); }
@@ -1628,7 +1642,10 @@
       const p = j.state === 'tele' ? U.clamp(j.t / tl.dur, 0, 1) : 1;
       const blink = Math.floor(S.t * (8 + p * 16)) % 2 === 0;
       const a = 0.12 + p * 0.28;
-      const zoneRect = z => { ctx.fillStyle = REDA + a + ')'; ctx.fillRect(z.x | 0, z.y | 0, z.w | 0, z.h | 0); if (blink || p > 0.9) { ctx.fillStyle = RED; ctx.fillRect(z.x | 0, z.y | 0, z.w | 0, 1); ctx.fillRect(z.x | 0, (z.y + z.h - 1) | 0, z.w | 0, 1); ctx.fillRect(z.x | 0, z.y | 0, 1, z.h | 0); ctx.fillRect((z.x + z.w - 1) | 0, z.y | 0, 1, z.h | 0); } };
+      const live = j.state === 'tele';
+      const zoneRect = z => {
+        if (!live) { ctx.fillStyle = REDA + Math.max(0, 0.2 - j.t * 0.3) + ')'; ctx.fillRect(z.x | 0, z.y | 0, z.w | 0, z.h | 0); return; }
+        ctx.fillStyle = REDA + a + ')'; ctx.fillRect(z.x | 0, z.y | 0, z.w | 0, z.h | 0); if (blink || p > 0.9) { ctx.fillStyle = RED; ctx.fillRect(z.x | 0, z.y | 0, z.w | 0, 1); ctx.fillRect(z.x | 0, (z.y + z.h - 1) | 0, z.w | 0, 1); ctx.fillRect(z.x | 0, z.y | 0, 1, z.h | 0); ctx.fillRect((z.x + z.w - 1) | 0, z.y | 0, 1, z.h | 0); } };
       if (tl.zone && (j.state === 'tele' || tl.active)) zoneRect(tl.zone);
       if (tl.zones && j.state === 'tele') tl.zones.forEach(zoneRect);
       if (tl.circles && j.state === 'tele') for (const c of tl.circles) { ctx.strokeStyle = RED; ctx.beginPath(); ctx.arc(c.x, c.y - 8, 10 + Math.sin(S.t * 10) * 2, 0, 6.28); ctx.stroke(); ctx.fillStyle = REDA + a + ')'; ctx.fillRect(c.x - 7, c.y - 16, 14, 16); }
