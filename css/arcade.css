@@ -193,3 +193,10 @@
 @media (orientation: portrait) and (max-width: 700px) { .tc-tip { display: block; bottom: calc(var(--pad) + 96px); } }
 @media (orientation: portrait) { .tc .tc-btn.pause, .tc .tc-btn.pause.is-on { left: auto; right: max(14px, env(safe-area-inset-right)); bottom: calc(var(--pad) + 34px); transform: none; } }
 @media (orientation: portrait) { .tc { --pad: clamp(130px, 38vw, 190px); --btn: clamp(58px, 16vw, 80px); } }
+
+/* ---------- cinematic intro ---------- */
+.arc__intro { position: fixed; inset: 0; z-index: 50; background: #000; display: grid; place-items: center; transition: opacity .35s ease; cursor: pointer; }
+.arc__intro canvas { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+.arc__intro.is-out { opacity: 0; pointer-events: none; }
+.arc__skip { position: absolute; right: 16px; bottom: 16px; opacity: .75; }
+.arc__skip:hover, .arc__skip:focus-visible { opacity: 1; }

@@ -4,7 +4,7 @@
   const ARC = window.ARC;
   const S = () => ARC.save.settings;
   let root, el = {}, onBack = null, visible = false, stage = null, raf = 0, focusIdx = 0, panelClose = null, current = null;
-  const CABS = ['johns', 'kick', 'soon1', 'soon2'];
+  const CABS = ['johns', 'kick', 'hoops', 'soon2'];
 
   function h(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -116,7 +116,7 @@
   }
 
   function onKey(e) {
-    if (!visible) return;
+    if (!visible || el.introOn) return;
     if (el.panel && !el.panel.hidden) {
       if (e.key === 'Escape') { e.preventDefault(); closePanel(); }
       return;
@@ -239,7 +239,7 @@
       sw('sCrt', 'CRT scanlines', '', s.scanlines) +
       sw('sShake', 'Reduce screen shake', 'Softer shakes and flashes.', s.reduceShake) +
       sw('sAim', 'Auto-aim (7 Johns, 1 Will)', 'Aims at the nearest John in sight. Great on a trackpad.', s.autoAim) +
-      `<div class="btn-row"><button class="arc-btn" type="button" id="sKeys">Key bindings</button><button class="arc-btn" type="button" id="sSave">Save code</button><button class="arc-btn arc-btn--danger" type="button" id="sReset">Reset progress</button></div><p class="msg" id="sMsg"></p>`;
+      `<div class="btn-row"><button class="arc-btn" type="button" id="sKeys">Key bindings</button><button class="arc-btn" type="button" id="sSave">Save code</button><button class="arc-btn" type="button" id="sIntro"${current ? ' disabled' : ''}>Replay intro</button><button class="arc-btn arc-btn--danger" type="button" id="sReset">Reset progress</button></div><p class="msg" id="sMsg"></p>`;
     const bind = (id, key, after) => body.querySelector('#' + id).addEventListener('click', e => {
       s[key] = !s[key]; e.currentTarget.setAttribute('aria-checked', String(s[key])); ARC.persist(); ARC.audio.ensure(); ARC.audio.applyVolumes(); ARC.audio.sfx('select'); after && after();
     });
@@ -250,6 +250,7 @@
     body.querySelector('#sVol').addEventListener('change', () => ARC.audio.sfx('select'));
     body.querySelector('#sKeys').addEventListener('click', () => renderPanel('keys'));
     body.querySelector('#sSave').addEventListener('click', () => renderPanel('save'));
+    body.querySelector('#sIntro').addEventListener('click', () => { if (current) return; closePanel(); playIntro(); });
     let armed = false;
     body.querySelector('#sReset').addEventListener('click', e => {
       if (!armed) { armed = true; e.currentTarget.textContent = 'Click again to confirm'; body.querySelector('#sMsg').textContent = 'This erases high scores, achievements and settings on this device.'; body.querySelector('#sMsg').className = 'msg is-bad'; return; }
@@ -258,7 +259,7 @@
     });
   }
   function panelKeys(body) {
-    const games = [['johns', '7 Johns, 1 Will'], ['kick', 'Final Kick']];
+    const games = [['johns', '7 Johns, 1 Will'], ['kick', 'Final Kick'], ['hoops', 'Buzzer Beater (P1)'], ['hoops2', 'Buzzer Beater (P2)']];
     body.innerHTML = games.map(([g, name]) => `<h3>${name}</h3><table class="keys"><tbody>` +
       Object.keys(ARC.ACTION_LABELS[g]).map(a => `<tr><td>${ARC.ACTION_LABELS[g][a]}</td>` + [0, 1].map(k => `<td><button class="keybtn" type="button" data-g="${g}" data-a="${a}" data-k="${k}">${esc(ARC.keyName(S().binds[g][a][k]))}</button></td>`).join('') + '</tr>').join('') +
       '</tbody></table>').join('') +
@@ -303,13 +304,16 @@
       box('Final Kick runs', ARC.U.fmtNum(st.kickRuns)) +
       box('Longest Final Kick', bestKick ? ARC.U.fmtNum(bestKick) + ' m' : '—') +
       box('Meters run (all time)', ARC.U.fmtNum(st.kickMeters) + ' m') +
+      box('Buzzer Beater games', ARC.U.fmtNum((ARC.save.hoops && ARC.save.hoops.games) || 0)) +
+      box('Wins vs CPU', ARC.save.hoops ? ARC.save.hoops.wins.rookie + ARC.save.hoops.wins.pro + ARC.save.hoops.wins.allstar : 0) +
+      box('Best win streak', (ARC.save.hoops && ARC.save.hoops.bestStreak) || '—') +
       `</div>`;
   }
   function panelAch(body, filter) {
     filter = filter || 'all';
     const list = ARC.achDefs.filter(a => filter === 'all' || a.game === filter);
     const got = list.filter(a => ARC.save.ach[a.id]).length;
-    body.innerHTML = `<div class="pnl__tabs">` + [['all', 'All'], ['johns', '7 Johns, 1 Will'], ['kick', 'Final Kick']].map(([k, l]) => `<button class="arc-btn" type="button" data-f="${k}" aria-pressed="${k === filter}">${l}</button>`).join('') +
+    body.innerHTML = `<div class="pnl__tabs">` + [['all', 'All'], ['johns', '7 Johns, 1 Will'], ['kick', 'Final Kick'], ['hoops', 'Buzzer Beater']].map(([k, l]) => `<button class="arc-btn" type="button" data-f="${k}" aria-pressed="${k === filter}">${l}</button>`).join('') +
       `</div><p style="margin:0 0 12px;color:var(--dim)">${got} of ${list.length} unlocked</p><div class="achs">` +
       list.map(a => {
         const on = !!ARC.save.ach[a.id], hide = a.secret && !on;
@@ -341,6 +345,15 @@
     body.querySelector('#svBack').addEventListener('click', () => renderPanel('settings'));
   }
 
+  function playIntro() {
+    if (el.introOn || !ARC.playIntro) return;
+    el.introOn = true;
+    ARC.playIntro(el.arc, () => {
+      el.introOn = false;
+      if (S().soundOn && visible && !current) ARC.audio.music('hub', 0.6);
+      if (visible && el.cabs[focusIdx]) el.cabs[focusIdx].focus({ preventScroll: true });
+    });
+  }
   function back() { if (onBack) onBack(); }
 
   ARC.hub = {
@@ -352,8 +365,14 @@
       setFocus(focusIdx, false);
       document.addEventListener('keydown', onKey);
       cancelAnimationFrame(raf); raf = requestAnimationFrame(attractLoop);
-      if (S().soundOn) { ARC.audio.ensure(); ARC.audio.music('hub', 0.6); }
-      setTimeout(() => el.cabs[focusIdx].focus({ preventScroll: true }), 50);
+      let seen = false;
+      try { seen = sessionStorage.getItem('arcIntroSeen') === '1'; sessionStorage.setItem('arcIntroSeen', '1'); } catch (e) {}
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!seen && !calm && ARC.playIntro) playIntro();
+      else {
+        if (S().soundOn) { ARC.audio.ensure(); ARC.audio.music('hub', 0.6); }
+        setTimeout(() => el.cabs[focusIdx].focus({ preventScroll: true }), 50);
+      }
     },
     hide() {
       if (current) exitGame();

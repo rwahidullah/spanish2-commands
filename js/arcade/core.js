@@ -42,11 +42,21 @@
     kick: {
       laneUp: ['KeyW', 'ArrowUp'], laneDown: ['KeyS', 'ArrowDown'], jump: ['Space', ''], slide: ['KeyC', 'KeyX'],
       surge: ['ShiftLeft', 'ShiftRight'], kick: ['KeyE', 'Enter'], pause: ['Escape', 'KeyP']
+    },
+    hoops: {
+      up: ['KeyW', ''], down: ['KeyS', ''], left: ['KeyA', ''], right: ['KeyD', ''],
+      shoot: ['KeyF', 'Space'], move: ['KeyG', ''], turbo: ['ShiftLeft', ''], pause: ['Escape', 'KeyP']
+    },
+    hoops2: {
+      up: ['ArrowUp', ''], down: ['ArrowDown', ''], left: ['ArrowLeft', ''], right: ['ArrowRight', ''],
+      shoot: ['Period', 'Enter'], move: ['Comma', ''], turbo: ['ShiftRight', 'Slash']
     }
   };
   const ACTION_LABELS = {
     johns: { left: 'Move left', right: 'Move right', up: 'Aim up / enter door', down: 'Crouch / drop through', jump: 'Jump', dash: 'Dash', shoot: 'Shoot (also mouse)', swapPrev: 'Previous weapon', swapNext: 'Next weapon', interact: 'Interact / pick up', medkit: 'Use medkit', pause: 'Pause' },
-    kick: { laneUp: 'Lane up', laneDown: 'Lane down', jump: 'Jump', slide: 'Slide', surge: 'Surge (hold)', kick: 'Final Kick', pause: 'Pause' }
+    kick: { laneUp: 'Lane up', laneDown: 'Lane down', jump: 'Jump', slide: 'Slide', surge: 'Surge (hold)', kick: 'Final Kick', pause: 'Pause' },
+    hoops: { up: 'Move back (court)', down: 'Move forward (court)', left: 'Move left', right: 'Move right', shoot: 'Shoot (hold) / block', move: 'Crossover / steal', turbo: 'Turbo (hold)', pause: 'Pause' },
+    hoops2: { up: 'P2 move back', down: 'P2 move forward', left: 'P2 move left', right: 'P2 move right', shoot: 'P2 shoot / block', move: 'P2 crossover / steal', turbo: 'P2 turbo (hold)' }
   };
   ARC.ACTION_LABELS = ACTION_LABELS;
   function freshSave() {
@@ -56,6 +66,7 @@
       stats: { runs: 0, johns: 0, timePlayed: 0, kickRuns: 0, kickMeters: 0 },
       johns: { tutorialDone: false, stateUnlocked: false, highs: { warmup: [], race: [], hill: [], state: [] }, counters: { seaSalt: 0 }, bestRoom: 0, lastDiff: 'race' },
       kick: { highs: { jv: [], varsity: [], elite: [] }, dists: { jv: [], varsity: [], elite: [] }, counters: {}, bestDist: 0, lastDiff: 'varsity' },
+      hoops: { games: 0, wins: { rookie: 0, pro: 0, allstar: 0 }, losses: 0, streak: 0, bestStreak: 0, bestMargin: 0, pvp: 0, opts: { diff: 'pro', len: '3', p1: 0, p2: 2 } },
       ghosts: {},
       ach: {},
       lastInitials: 'AAA'
@@ -218,6 +229,37 @@
       'shoot-rare': () => { tone({ f: 1600, f2: 400, dur: 0.1, vol: 0.08, type: 'sawtooth' }); tone({ f: 2400, dur: 0.04, vol: 0.04 }); },
       'shoot-epic': () => noise({ f: 5000, f2: 2000, dur: 0.08, vol: 0.09, filter: 'highpass' }),
       'shoot-legendary': () => { tone({ f: 200, f2: 1200, dur: 0.18, vol: 0.12 }); tone({ f: 1500, dur: 0.12, vol: 0.06, type: 'triangle', delay: 0.04 }); },
+      'shoot-mythic': () => { tone({ f: 330, f2: 1320, dur: 0.14, vol: 0.1, type: 'triangle' }); tone({ f: 1980, f2: 990, dur: 0.1, vol: 0.05, delay: 0.03 }); noise({ f: 7000, dur: 0.05, vol: 0.04, filter: 'highpass' }); },
+      boom: () => { noise({ f: 1400, f2: 80, dur: 0.45, vol: 0.32 }); tone({ f: 110, f2: 30, dur: 0.35, vol: 0.25, type: 'sine' }); },
+      bigBoom: () => { noise({ f: 2000, f2: 50, dur: 1.1, vol: 0.4 }); tone({ f: 90, f2: 20, dur: 0.9, vol: 0.32, type: 'sine' }); tone({ f: 60, f2: 25, dur: 1.2, vol: 0.2, type: 'triangle', delay: 0.12 }); },
+      missile: () => noise({ f: 600, f2: 3000, dur: 0.25, vol: 0.08, filter: 'bandpass', q: 2 }),
+      beam: () => { tone({ f: 140, dur: 0.5, vol: 0.12, type: 'sawtooth' }); tone({ f: 283, dur: 0.5, vol: 0.06, type: 'square' }); },
+      charge: () => tone({ f: 200, f2: 1400, dur: 0.6, vol: 0.07, type: 'sawtooth' }),
+      whistle: () => { tone({ f: 2600, dur: 0.12, vol: 0.07, type: 'sine' }); tone({ f: 2400, dur: 0.3, vol: 0.07, type: 'sine', delay: 0.13 }); },
+      freeze: () => { tone({ f: 2400, f2: 600, dur: 0.4, vol: 0.07, type: 'triangle' }); noise({ f: 9000, dur: 0.4, vol: 0.05, filter: 'highpass' }); },
+      powerup: () => [523, 784, 1046, 1568].forEach((f, i) => tone({ f, dur: 0.1, vol: 0.09, type: 'triangle', delay: i * 0.045 })),
+      mythic: () => { [392, 523, 659, 784, 1046, 1318, 1568, 2093].forEach((f, i) => tone({ f, dur: 0.3, vol: 0.08, type: i % 2 ? 'triangle' : 'square', delay: i * 0.055 })); noise({ f: 9000, dur: 0.9, vol: 0.05, filter: 'highpass', delay: 0.25 }); tone({ f: 65, dur: 1.2, vol: 0.18, type: 'sine', attack: 0.05 }); },
+      spring: () => tone({ f: 200, f2: 900, dur: 0.18, vol: 0.12, type: 'triangle' }),
+      saw: () => noise({ f: 5000, dur: 0.08, vol: 0.04, filter: 'bandpass', q: 6 }),
+      fire: () => noise({ f: 900, f2: 300, dur: 0.5, vol: 0.09 }),
+      crash: () => { noise({ f: 5000, f2: 600, dur: 0.35, vol: 0.16 }); tone({ f: 1800, f2: 700, dur: 0.2, vol: 0.05, type: 'triangle' }); },
+      siren: () => { tone({ f: 600, f2: 900, dur: 0.35, vol: 0.08, type: 'sawtooth' }); tone({ f: 900, f2: 600, dur: 0.35, vol: 0.08, type: 'sawtooth', delay: 0.35 }); },
+      servo: () => tone({ f: 180, f2: 320, dur: 0.15, vol: 0.06, type: 'sawtooth' }),
+      dribble: () => tone({ f: 140, f2: 70, dur: 0.07, vol: 0.16, type: 'sine' }),
+      swish: () => noise({ f: 2500, f2: 6000, dur: 0.22, vol: 0.12, filter: 'bandpass', q: 1.5 }),
+      rim: () => { tone({ f: 620, dur: 0.14, vol: 0.1, type: 'triangle' }); tone({ f: 930, dur: 0.1, vol: 0.05, type: 'triangle' }); },
+      board: () => noise({ f: 500, f2: 200, dur: 0.12, vol: 0.14 }),
+      buzzer: () => { tone({ f: 220, dur: 0.9, vol: 0.14, type: 'sawtooth' }); tone({ f: 233, dur: 0.9, vol: 0.1, type: 'square' }); },
+      crowd: a => noise({ f: 900, f2: 1400, dur: 0.9 + (a || 0), vol: 0.08 + (a || 0) * 0.05, filter: 'bandpass', q: 0.6, attack: 0.12 }),
+      squeak: () => tone({ f: 2200 + Math.random() * 600, f2: 2900, dur: 0.05, vol: 0.04, type: 'sine' }),
+      swipe: () => noise({ f: 2000, f2: 800, dur: 0.1, vol: 0.1, filter: 'bandpass', q: 2 }),
+      rejected: () => { noise({ f: 700, f2: 200, dur: 0.18, vol: 0.18 }); tone({ f: 300, f2: 120, dur: 0.15, vol: 0.1 }); },
+      onfire: () => { noise({ f: 400, f2: 4000, dur: 0.6, vol: 0.1, filter: 'bandpass', q: 1 }); [659, 880, 1175].forEach((f, i) => tone({ f, dur: 0.14, vol: 0.08, delay: 0.1 + i * 0.06 })); },
+      coinIn: () => { tone({ f: 1975, dur: 0.06, vol: 0.08, type: 'triangle' }); tone({ f: 2637, dur: 0.25, vol: 0.08, type: 'triangle', delay: 0.07 }); noise({ f: 6000, dur: 0.05, vol: 0.05, filter: 'highpass', delay: 0.02 }); },
+      crtOn: () => { tone({ f: 15000, f2: 8000, dur: 0.6, vol: 0.02, type: 'sine' }); noise({ f: 300, f2: 3000, dur: 0.25, vol: 0.12 }); tone({ f: 60, dur: 0.3, vol: 0.12, type: 'sine' }); },
+      neon: () => { noise({ f: 6000, dur: 0.04, vol: 0.06, filter: 'highpass' }); tone({ f: 120, dur: 0.12, vol: 0.05, type: 'sawtooth', delay: 0.02 }); },
+      impact: () => { tone({ f: 80, f2: 30, dur: 0.6, vol: 0.32, type: 'sine' }); noise({ f: 3000, f2: 200, dur: 0.5, vol: 0.2 }); },
+      riser: () => { tone({ f: 110, f2: 880, dur: 1.6, vol: 0.06, type: 'sawtooth', attack: 1.2 }); noise({ f: 200, f2: 8000, dur: 1.6, vol: 0.06, filter: 'bandpass', attack: 1.4 }); },
       zap: () => { tone({ f: 1800, f2: 200, dur: 0.15, vol: 0.09, type: 'sawtooth' }); noise({ f: 4000, dur: 0.12, vol: 0.08, filter: 'highpass' }); },
       spray: () => noise({ f: 6000, dur: 0.06, vol: 0.05, filter: 'highpass' }),
       block: () => tone({ f: 1400, f2: 900, dur: 0.05, vol: 0.08, type: 'triangle' }),
@@ -278,6 +320,10 @@
       tutorial: { bpm: 110, root: 45, scale: 'major', prog: [0, 3, 4, 3], bass: 'pulse', seed: 5, lead: 0.5 },
       kickTitle: { bpm: 118, root: 47, scale: 'major', prog: [0, 4, 5, 3], bass: 'pulse', seed: 9, lead: 0.55 },
       kick: { bpm: 150, root: 45, scale: 'dorian', prog: [0, 6, 3, 4], bass: 'drive', seed: 31, lead: 0.65 },
+      cyborg: { bpm: 164, root: 37, scale: 'phryg', prog: [0, 1, 6, 5], bass: 'drive', seed: 77, lead: 0.85 },
+      hoopsTitle: { bpm: 96, root: 43, scale: 'dorian', prog: [0, 3, 5, 4], bass: 'walk', seed: 18, lead: 0.5 },
+      hoops: { bpm: 124, root: 41, scale: 'dorian', prog: [0, 3, 0, 4], bass: 'pulse', seed: 61, lead: 0.6 },
+      intro: { bpm: 112, root: 38, scale: 'minor', prog: [0, 5, 3, 6], bass: 'drive', seed: 90, lead: 0.55 },
       over: { bpm: 80, root: 45, scale: 'minor', prog: [0, 5, 3, 4], bass: 'pulse', seed: 2, lead: 0.3 }
     };
     const built = {};
@@ -359,6 +405,7 @@
     const PAD = {
       johns: { jump: [0], dash: [5, 6], shoot: [7], swapPrev: [4], swapNext: [3], interact: [1], medkit: [2], pause: [9], left: [14], right: [15], up: [12], down: [13] },
       kick: { jump: [0], slide: [1], surge: [7, 5], kick: [3, 2], pause: [9], laneUp: [12], laneDown: [13] },
+      hoops: { shoot: [0], move: [2, 1], turbo: [7, 5], pause: [9], up: [12], down: [13], left: [14], right: [15] },
       menu: { up: [12], down: [13], left: [14], right: [15], confirm: [0, 9], back: [1] }
     };
     function onKey(e) {
@@ -404,7 +451,7 @@
       if (tDown.has(game + ':' + action)) return true;
       const p = PAD[game] && PAD[game][action];
       if (p && p.some(padBtn)) return true;
-      if (pad && game === 'johns') {
+      if (pad && (game === 'johns' || game === 'hoops')) {
         if (action === 'left' && pad.axes[0] < -0.4) return true;
         if (action === 'right' && pad.axes[0] > 0.4) return true;
         if (action === 'up' && pad.axes[1] < -0.6) return true;

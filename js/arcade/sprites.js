@@ -68,7 +68,17 @@
     teleport: { top: '#4a2a7a', topS: '#2f1a50', bottom: '#2f1a50', bottomS: '#1f1036', shoe: '#b48cff', sole: '#6a4aa0', hood: true },
     golden: { top: '#ffd23f', topS: '#c79a1e', bottom: '#e0ac20', bottomS: '#a87a10', shoe: '#fff3b0', sole: '#c79a1e', skin: '#ffe58a', skinS: '#d8b040', hair: '#c79a1e', hairS: '#8a6a10' },
     mini: { top: '#d84a4a', topS: '#a03030', bottom: '#3a3a4c', bottomS: '#28283a', shoe: '#e0e0e0', sole: '#9a9a9a' },
-    big: { top: '#8a1f2a', topS: '#5e141c', bottom: '#3a0f16', bottomS: '#26090e', shoe: '#ffd23f', sole: '#a87a10', band: '#ffd23f', stripe: '#ffd23f' }
+    big: { top: '#8a1f2a', topS: '#5e141c', bottom: '#3a0f16', bottomS: '#26090e', shoe: '#ffd23f', sole: '#a87a10', band: '#ffd23f', stripe: '#ffd23f' },
+    sprinkler: { top: '#2a9ad8', topS: '#1a6aa0', bottom: '#1a4a7a', bottomS: '#123660', shoe: '#ffffff', sole: '#9ad8ff', band: '#5ad8ff' },
+    coach: { top: '#e8e8f0', topS: '#b8b8c8', bottom: '#2a3a7a', bottomS: '#1c2858', shoe: '#ffffff', sole: '#aaaaaa', band: '#e03a3a', stripe: '#2a3a7a' },
+    bomber: { top: '#5a6a2a', topS: '#3e4a1c', bottom: '#2e2e1e', bottomS: '#1e1e12', shoe: '#3a2a1a', sole: '#1a1008', band: '#ff8a2a' },
+    hurdler: { top: '#ff8a2a', topS: '#c85a10', bottom: '#ff8a2a', bottomS: '#c85a10', shoe: '#ffffff', sole: '#ffd23f', stripe: '#ffffff', sleeve: 'none', legs: 'shorts' },
+    jetpack: { top: '#c8c8d8', topS: '#8a8a9a', bottom: '#3a3a4c', bottomS: '#28283a', shoe: '#5a5a6a', sole: '#3a3a4a', visor: '#3df2ff' },
+    linebacker: { top: '#a01a26', topS: '#6a0e16', bottom: '#e8e8f0', bottomS: '#b8b8c8', shoe: '#1a1a1a', sole: '#ffffff', stripe: '#ffffff', torsoW: 8, torso: 7, legU: 6, legL: 5, armU: 5, armL: 4, armT: 3, fw: 28, fh: 30 },
+    phantom: { top: '#2a2a3a', topS: '#1a1a26', bottom: '#1a1a26', bottomS: '#101018', shoe: '#3a3a4a', sole: '#1a1a26', hood: true, skin: '#c8c8e0', skinS: '#9a9ab8' },
+    laser: { top: '#1a1a2a', topS: '#101018', bottom: '#2a2a3a', bottomS: '#1a1a26', shoe: '#ff3d4a', sole: '#7a1a22', visor: '#ff3d4a' },
+    hydra: { top: '#ff6ab0', topS: '#3de0d0', bottom: '#3a2a4a', bottomS: '#281c34', shoe: '#ffffff', sole: '#bbbbbb', split: true, band: '#3de0d0' },
+    rocket: { top: '#c8c8d8', topS: '#8a8a9a', bottom: '#3a3a4c', bottomS: '#28283a', shoe: '#ff6a2a', sole: '#ffd23f', visor: '#ff8a2a', stripe: '#ff3d4a' }
   };
 
   /* ---------- the skeleton renderer ---------- */
@@ -235,10 +245,14 @@
   });
   SPR.johns = {};
   const JOHN_ANIMS = [['idle', 2, P.stand], ['walk', 4, P.walk], ['run', 6, (f, n) => P.run(f, n, 0.9)], ['windup', 1, P.windup], ['punch', 1, P.punch], ['throw', 1, P.throw], ['aim', 1, P.aim], ['hurt', 1, P.hurt], ['jump', 1, P.jump]];
-  for (const k of ['regular', 'jogger', 'lobber', 'shield', 'sniper', 'splitter', 'teleport', 'golden']) {
+  for (const k of ['regular', 'jogger', 'lobber', 'shield', 'sniper', 'splitter', 'teleport', 'golden', 'sprinkler', 'coach', 'bomber', 'hurdler', 'jetpack', 'linebacker', 'phantom', 'laser']) {
     SPR.johns[k] = sheet(look('john', JOHN_OUTFITS[k]), JOHN_ANIMS);
   }
   SPR.johns.mini = sheet(look('john', Object.assign({}, JOHN_OUTFITS.mini, { head: 'mini', torsoW: 4, torso: 4, legU: 3, legL: 3, armU: 3, armL: 2, fw: 16, fh: 20 })), JOHN_ANIMS);
+  SPR.johns.hydrakid = sheet(look('john', Object.assign({}, JOHN_OUTFITS.hydra, { head: 'mini', torsoW: 4, torso: 4, legU: 3, legL: 3, armU: 3, armL: 2, scale: 2, armT: 1, fw: 32, fh: 36 })), JOHN_ANIMS);
+  const BIG_ANIMS = JOHN_ANIMS.concat([['slam', 1, () => ({ bob: 2, lean: 1, th: [0.6, -0.6], kn: [0.9, 0.9], ua: [2.9, 2.7], el: [0.2, 0.2] })]]);
+  SPR.johns.hydra = sheet(look('john', Object.assign({}, JOHN_OUTFITS.hydra, { scale: 2, armT: 2, fw: 48, fh: 56 })), BIG_ANIMS);
+  SPR.johns.rocket = sheet(look('john', Object.assign({}, JOHN_OUTFITS.rocket, { scale: 2, armT: 2, fw: 48, fh: 56 })), BIG_ANIMS);
   SPR.johns.big = sheet(look('john', Object.assign({}, JOHN_OUTFITS.big, { scale: 2, armT: 2, fw: 48, fh: 56 })), JOHN_ANIMS.concat([['slam', 1, () => ({ bob: 2, lean: 1, th: [0.6, -0.6], kn: [0.9, 0.9], ua: [2.9, 2.7], el: [0.2, 0.2] })]]));
 
   /* ---------- Final Kick rivals: other cross-country teams ---------- */
@@ -328,6 +342,44 @@
     kick: { rows: ['..aa......', '..aaa.....', '..aaaaaa..', 'bbbbbbbbbc', '.c.c.c.c..'], pal: { a: '#ffd23f', b: '#c79a1e', c: '#ffffff' } },
     watch: { rows: ['...bb.....', '..aaaa....', '.aawwaa...', '.awwkwa...', '..aaaa....'], pal: { a: '#ffd23f', b: '#c79a1e', w: '#fff8e0', k: '#3a2a1a' } }
   };
+  // New weapons share a handful of silhouettes, each with its own colors
+  const SIL = {
+    pistol: ['..........', 'aaaaaaab..', 'cAAAAAAAbd', 'cccA......', '..cc......'],
+    smg: ['...b......', 'aaaaaaaaab', 'aAAAAAAAa.', '.cc.cc....', '.cc.......'],
+    shotgun: ['..........', 'aaaaaaaaaa', 'bbbbbbbbbb', 'cccc......', 'cc........'],
+    launcher: ['.aaaaaaa..', 'aAAAAAAAAb', 'aAAAAAAAAb', '.aaccaaa..', '...cc.....'],
+    rifle: ['..........', 'aaaaaaaaab', '.cAAAAA...', '.cc.......', 'cc........'],
+    orb: ['..aaa.....', '.aAAAa....', '.aAbAa....', '.aAAAa....', '..aaa.....'],
+    blade: ['..a.a.a...', '.aAAAAAa..', 'aAAbbAAAa.', '.aAAAAAa..', '..a.a.a...'],
+    cannon: ['aaa.......', 'aAAaaaaaab', 'aAAAAAAAAb', 'aAAaaaaaab', 'aaa.......'],
+    staff: ['.......aa.', '......aAAa', 'bbbbbbbAAa', '.......aa.', '..........'],
+    tank: ['.bb.......', 'bbbbaaaaab', 'bbbbAAAAAb', '.cc.......', '.cc.......'],
+    paddle: ['.aaa......', 'aAAAa.....', 'aAAAabbbbb', '.aaa......', '..........'],
+    plane: ['a.........', 'aaa.......', 'aAAAaa....', 'aaaAAAaaab', '...aaa....'],
+    mine: ['..........', '..aaaa....', '.aAbbAa...', 'aaaaaaaa..', 'c......c..'],
+    spear: ['..........', '.........b', 'aaaaaaaaAb', '.........b', '..........'],
+    star: ['....a.....', '...aAa....', 'aaaAbAaaa.', '..aAAAa...', '.aa...aa..'],
+    maraca: ['..aa......', '.aAAa.....', '.aAbabbbbb', '.aAAa.....', '..aa......']
+  };
+  const NW = {
+    whistle: ['pistol', '#c8d0e8', '#ffffff', '#3a7aff', '#2a2a3a'], chalk: ['rifle', '#e8e8e0', '#ffffff', '#c8c8c0', '#5a4a3a'],
+    pingpong: ['paddle', '#e03a3a', '#ff8a8a', '#8a5a32', '#3a2a1a'], shuttle: ['staff', '#f4f0d8', '#ffffff', '#8a6a40', '#3a2a1a'],
+    clicker: ['pistol', '#3a7aff', '#8ac0ff', '#ffffff', '#1a2a5a'], stapler: ['smg', '#7a7a8a', '#b8b8c8', '#e03a3a', '#2a2a3a'],
+    scatter: ['shotgun', '#ff8a3a', '#ffc08a', '#5a3a2a', '#3a2a1a'], balloon: ['orb', '#3a8ad8', '#8ad0ff', '#ffffff', '#1a3a6a'],
+    homework: ['plane', '#e8e8f0', '#ffffff', '#3a7aff', '#8a8a9a'], tennis: ['launcher', '#a8d020', '#d8ff3a', '#ffffff', '#3a4a1a'],
+    hurdlemine: ['mine', '#5a5a6a', '#9a9aa8', '#ff3d4a', '#2a2a3a'], cleat: ['launcher', '#d85a1a', '#ff9a5a', '#ffffff', '#3a2a1a'],
+    javelin: ['spear', '#c8a870', '#f0d8a0', '#e8e8f0', '#5a4a3a'], pepper: ['tank', '#e03a2a', '#ff8a5a', '#3a8a3a', '#2a2a2a'],
+    orbiter: ['orb', '#3a9a3a', '#9cf26b', '#ffffff', '#1a4a1a'], pointer: ['rifle', '#3a3a4a', '#6a6a7a', '#ff3d4a', '#1a1a2a'],
+    discus: ['blade', '#8a8a9a', '#d8d8e8', '#ffd23f', '#3a3a4a'], confetti: ['launcher', '#c83ab8', '#ff8ae8', '#ffd23f', '#3a1a3a'],
+    icebath: ['smg', '#3a9ac8', '#9ae8ff', '#ffffff', '#1a3a5a'], tesla: ['staff', '#2a8aa8', '#7af2ff', '#ffffff', '#1a2a3a'],
+    hornet: ['smg', '#d8a810', '#ffd23f', '#2a2a2a', '#3a2a0a'], megaphone: ['cannon', '#d8c020', '#ffe95a', '#e03a3a', '#3a3a1a'],
+    kickball: ['orb', '#d83a3a', '#ff8a8a', '#ffffff', '#5a1a1a'], dodgeball: ['orb', '#6a3ab8', '#b48cff', '#1a0a2a', '#2a1a4a'],
+    thunder: ['staff', '#d8b810', '#ffe95a', '#ffffff', '#3a3a1a'], star: ['star', '#d8c040', '#fff6a0', '#ffffff', '#5a4a1a'],
+    trophy: ['cannon', '#c89a1e', '#ffd23f', '#fff3b0', '#5a3a0a'], maraca: ['maraca', '#d83ab0', '#ff8ae0', '#ffd23f', '#3a1a2a'],
+    solar: ['rifle', '#e8701a', '#ffb05a', '#fff3b0', '#5a2a0a'], anchor: ['staff', '#2ab8d8', '#3df2ff', '#ffffff', '#0a3a4a'],
+    hairspray: ['tank', '#c8d8e8', '#ffffff', '#ff3d7f', '#5a6a7a']
+  };
+  for (const k of Object.keys(NW)) { const [sil, a, A, b, c] = NW[k]; WP[k] = { rows: SIL[sil], pal: { a, A, b, c, d: A } }; }
   SPR.weapons = {};
   for (const k of Object.keys(WP)) {
     const c = ARC.canvas(12, 7, x => map(x, WP[k].rows, WP[k].pal, 1, 1));

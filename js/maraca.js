@@ -5,7 +5,7 @@
   const canvas = document.getElementById('dissolve');
   const root = document.getElementById('arcadeRoot');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const SCRIPTS = ['js/arcade/core.js', 'js/arcade/sprites.js', 'js/arcade/hub.js', 'js/arcade/touch.js', 'js/arcade/johns-world.js', 'js/arcade/johns.js', 'js/arcade/kick.js'];
+  const SCRIPTS = ['js/arcade/core.js', 'js/arcade/sprites.js', 'js/arcade/hub.js', 'js/arcade/intro.js', 'js/arcade/touch.js', 'js/arcade/johns-world.js', 'js/arcade/johns.js', 'js/arcade/kick.js', 'js/arcade/hoops.js'];
   let count = 0, last = 0, busy = false, loaded = null, savedScroll = 0, resetT = 0;
 
   btn.addEventListener('click', () => {

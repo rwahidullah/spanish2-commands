@@ -31,12 +31,22 @@
         { label: 'Slide', ids: ['kick:slide'], cls: 'big b' }
       ],
       pause: ['kick:pause', 'menu:back']
+    },
+    hoops: {
+      pad: { left: ['hoops:left', 'menu:left'], right: ['hoops:right', 'menu:right'], up: ['hoops:up', 'menu:up'], down: ['hoops:down', 'menu:down'] },
+      buttons: [
+        { label: 'Turbo', ids: ['hoops:turbo'] },
+        { label: 'Shoot', ids: ['hoops:shoot', 'menu:confirm'], cls: 'big a' },
+        { label: 'Cross Steal', ids: ['hoops:move'], cls: 'big b' }
+      ],
+      pause: ['hoops:pause', 'menu:back']
     }
   };
   // Names shown in on-screen prompts while playing by touch ("JUMP  [JUMP]")
   ARC.TOUCH_LABELS = {
     johns: { left: '<', right: '>', up: '^', down: 'v', jump: 'JUMP', dash: 'DASH', shoot: 'FIRE', swapPrev: 'SWAP', swapNext: 'SWAP', interact: 'USE', medkit: 'MED', pause: 'II' },
-    kick: { laneUp: '^', laneDown: 'v', jump: 'JUMP', slide: 'SLIDE', surge: 'SURGE', kick: 'KICK', pause: 'II' }
+    kick: { laneUp: '^', laneDown: 'v', jump: 'JUMP', slide: 'SLIDE', surge: 'SURGE', kick: 'KICK', pause: 'II' },
+    hoops: { up: '^', down: 'v', left: '<', right: '>', shoot: 'SHOOT', move: 'CROSS', turbo: 'TURBO', pause: 'II' }
   };
 
   let root = null;
