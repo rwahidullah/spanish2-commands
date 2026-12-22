@@ -27,9 +27,9 @@
     { id: 'lineback', name: 'LINEBACKER JOHN', num: 99, spd: 3, sht: 1, dnk: 4, def: 5, big: true, skin: '#e8b48c', skinS: '#c48d66', hair: '#4a2e1c', hairS: '#2f1c10', style: 'john', jersey: '#a01a26', trim: '#ffffff', shorts: '#e8e8f0', shoe: '#1a1a1a', blurb: 'A wall on defense.' }
   ];
   const DIFFS = {
-    rookie: { key: 'rookie', name: 'ROOKIE', spd: 0.88, sd: 0.13, react: 0.34, steal: 0.3, contest: 0.4, think: 1.1 },
-    pro: { key: 'pro', name: 'PRO', spd: 0.98, sd: 0.075, react: 0.2, steal: 0.5, contest: 0.7, think: 0.8 },
-    allstar: { key: 'allstar', name: 'ALL-STAR', spd: 1.05, sd: 0.04, react: 0.1, steal: 0.75, contest: 0.92, think: 0.55 }
+    rookie: { key: 'rookie', name: 'ROOKIE', spd: 0.88, sd: 0.13, react: 0.34, steal: 0.3, whiff: 0.5, protect: 1.2, contest: 0.4, think: 1.1 },
+    pro: { key: 'pro', name: 'PRO', spd: 0.98, sd: 0.075, react: 0.2, steal: 0.55, whiff: 0.25, protect: 2.6, contest: 0.7, think: 0.8 },
+    allstar: { key: 'allstar', name: 'ALL-STAR', spd: 1.05, sd: 0.04, react: 0.1, steal: 0.85, whiff: 0.08, protect: 4.5, contest: 0.92, think: 0.55 }
   };
   const DIFF_ORDER = ['rookie', 'pro', 'allstar'];
   const LENGTHS = { '2': { name: '2:00 GAME', time: 120 }, '3': { name: '3:00 GAME', time: 180 }, '15': { name: 'FIRST TO 15', to: 15 } };
@@ -52,6 +52,7 @@
     { id: 'h_ankles', name: 'Ankle Breaker', desc: 'Drop a defender with a crossover.' },
     { id: 'h_blaze', name: 'Blazing', desc: 'Hit 3 shots in a row to catch fire.' },
     { id: 'h_2p', name: 'Couch Rivals', desc: 'Finish a 2-player game.' },
+    { id: 'h_tut', name: 'Film Session', desc: 'Finish the Buzzer Beater tutorial.' },
     { id: 'h_buzzer', name: 'At The Horn', desc: 'Win with a shot released before the buzzer.', secret: true },
     { id: 'h_shutout', name: 'Lockdown', desc: 'Win a timed game without giving up a point.', secret: true }
   ]);
@@ -210,19 +211,106 @@
         ctl: { mx: 0, my: 0, shoot: false, shootHit: false, shootUp: false, move: false, turbo: false }
       };
     }
-    function startGame() {
-      const D = DIFFS[hs.opts.diff], L = LENGTHS[hs.opts.len];
-      hs.opts.p1 = S.picks[0]; hs.opts.p2 = S.picks[1]; ARC.persist();
+    function startGame(tut) {
+      const D = DIFFS[tut ? 'rookie' : hs.opts.diff], L = tut ? { name: 'TUTORIAL', to: 999 } : LENGTHS[hs.opts.len];
+      if (!tut) { hs.opts.p1 = S.picks[0]; hs.opts.p2 = S.picks[1]; ARC.persist(); }
+      const pk = tut ? [0, 3] : S.picks, two = tut ? false : S.two;
       G = {
-        two: S.two, D, L, clock: L.time || 0, shotClock: SHOT_CLOCK, phase: 'check', phaseT: 0, poss: Math.random() < 0.5 ? 0 : 1, first: true, ot: false,
-        p: [mkPlayer(0, S.picks[0], true), mkPlayer(1, S.picks[1], S.two)],
+        two, tut: null, D, L, clock: L.time || 0, shotClock: SHOT_CLOCK, phase: 'check', phaseT: 0, poss: Math.random() < 0.5 ? 0 : 1, first: true, ot: false,
+        p: [mkPlayer(0, pk[0], true), mkPlayer(1, pk[1], two)],
         ball: { x: 0, d: 0.5, h: 0, vx: 0, vd: 0, vh: 0, owner: null, state: 'held', shot: null, last: null, dribPh: 0, netT: 0 },
         winShotHorn: -1, pending: null, powers: [], puT: U.rand(14, 20), parts: [], nums: [], banner: null, trauma: 0, hype: 0.2, netT: 0, t: 0, buzzerShot: false, lastShotBeforeHorn: false, winner: -1, flash: 0, allowed: [0, 0]
       };
-      setupCheck();
       toScene('game'); S.paused = false;
       audio.music('hoops', 0.5);
+      if (tut) { G.tut = { i: 0, t: 0, flag: null, done: 0, crossed: false, idle: 0 }; tutSetup(0); return; }
+      setupCheck();
       hs.games++; ARC.persist();
+    }
+
+    /* ======================= Tutorial ======================= */
+    const mvKeys = () => input.touchMode ? 'THE THUMB PAD' : ARC.keyName(ARC.save.settings.binds.hoops.up[0], true) + ARC.keyName(ARC.save.settings.binds.hoops.left[0], true) + ARC.keyName(ARC.save.settings.binds.hoops.down[0], true) + ARC.keyName(ARC.save.settings.binds.hoops.right[0], true);
+    const TUT = [
+      { id: 'move', title: 'MOVE', bot: 'away', spot: [170, 0.5], ring: [270, 0.2], text: () => ['USE ' + mvKeys() + ' TO MOVE.', 'DRIBBLE INTO THE GLOWING RING.'] },
+      { id: 'turbo', title: 'TURBO', bot: 'away', spot: [280, 0.2], ring: [80, 0.85], text: () => ['HOLD ' + keyOf('hoops', 'turbo') + ' WHILE MOVING TO SPRINT.', 'TURBO INTO THE RING. IT REFILLS WHEN YOU STOP.'] },
+      { id: 'shoot', title: 'JUMP SHOT', bot: 'away', spot: [HX - 95, 0.5], text: () => ['HOLD ' + keyOf('hoops', 'shoot') + ' TO RISE. A METER FILLS.', 'LET GO IN THE GREEN FOR A PERFECT RELEASE.'] },
+      { id: 'three', title: 'THREE POINTER', bot: 'away', spot: [HX - 172, 0.42], text: () => ['SHOTS FROM BEHIND THE ARC ARE WORTH 3.', 'MAKE A THREE. PERFECT + OPEN ALWAYS GOES IN.'] },
+      { id: 'dunk', title: 'DUNK', bot: 'away', spot: [HX - 130, 0.6], text: () => ['HOLD ' + keyOf('hoops', 'turbo') + ' AND DRIVE AT THE RIM.', 'TAP ' + keyOf('hoops', 'shoot') + ' WHEN YOU ARE RIGHT UNDER IT.'] },
+      { id: 'cross', title: 'CROSSOVER', bot: 'guard', spot: [HX - 175, 0.5], text: () => ['WAIT FOR THE DEFENDER TO LUNGE, THEN', 'PRESS ' + keyOf('hoops', 'move') + ' TO CROSS OVER. GET PAST HIM.'] },
+      { id: 'steal', title: 'STEAL', bot: 'dribble', text: () => ['STAND ON THE SIDE THE BALL IS ON.', 'PRESS ' + keyOf('hoops', 'move') + ' WHEN THE BALL FLASHES LOW. NO SPAMMING.'] },
+      { id: 'block', title: 'BLOCK', bot: 'shooter', text: () => ['STAY BETWEEN THE SHOOTER AND THE RIM.', 'PRESS ' + keyOf('hoops', 'shoot') + ' TO JUMP JUST AS HE RISES.'] },
+      { id: 'clear', title: 'CLEAR IT', bot: 'away', spot: [HX - 40, 0.5], uncleared: true, text: () => ['AFTER A STEAL, MISS OR BLOCK YOU MUST', 'TAKE IT PAST THE 3-POINT LINE. THEN SCORE.'] }
+    ];
+    function tutSetup(i) {
+      const T = G.tut, st = TUT[i], [p, o] = G.p, b = G.ball;
+      T.i = i; T.t = 0; T.flag = null; T.done = 0; T.crossed = false; T.idle = 0; T.usedTurbo = false; T.made = null;
+      G.ring = st.ring ? { x: st.ring[0], d: st.ring[1] } : null;
+      G.phase = 'live'; G.phaseT = 0; G.shotClock = SHOT_CLOCK; G.parts = [];
+      for (const q of G.p) { q.h = 0; q.vh = 0; q.vx = 0; q.vd = 0; q.state = 'idle'; q.lag = 0; q.stealCd = 0; q.shootCd = 0.3; q.crossCd = 0; q.turbo = 100; q.ankleSafe = 0; q.tutAway = false; q.label = null; q.meter = 0; }
+      o.ai.mode = st.bot; o.ai.t = 0; o.ai.lunge = 0;
+      if (st.bot === 'away') { o.x = XMIN + 4; o.d = 0.97; o.tutAway = true; }
+      if (st.bot === 'dribble' || st.bot === 'shooter') {
+        o.x = st.bot === 'dribble' ? HX - 150 : HX - 115; o.d = 0.5; o.facing = 1; giveBall(o, true);
+        p.x = st.bot === 'dribble' ? o.x - 46 : o.x + 22; p.d = st.bot === 'dribble' ? 0.3 : 0.5;
+      } else {
+        p.x = st.spot[0]; p.d = st.spot[1]; p.facing = 1; giveBall(p, !st.uncleared);
+        if (st.bot === 'guard') { o.x = p.x + 26; o.d = p.d; o.facing = -1; }
+      }
+      b.side = 1;
+      G.banner = { text: st.title, sub: 'DRILL ' + (i + 1) + ' OF ' + TUT.length, t: 0, dur: 1.2, color: '#3df2ff' };
+    }
+    // put things back after a miss, a make or a lost ball, without leaving the drill
+    function tutRearm() { const keep = G.tut.i; const T = G.tut; const f = T.flag; tutSetup(keep); T.flag = f === 'perfect' ? f : null; G.banner = null; }
+    function tutUpdate(dt) {
+      const T = G.tut, st = TUT[T.i], [p, o] = G.p, b = G.ball;
+      T.t += dt;
+      G.shotClock = SHOT_CLOCK;
+      if (p.turboOn) T.usedTurbo = true;
+      if (T.done > 0) {
+        T.done += dt;
+        if (T.done > 1.3) {
+          if (T.i + 1 < TUT.length) tutSetup(T.i + 1);
+          else { hs.tutDone = true; ARC.unlock('h_tut'); ARC.persist(); G = null; audio.sfx('fanfare'); S.tutJustDone = true; if (S.after) { S.two = S.after === '2p'; S.after = null; S.pick = 0; toScene('pick'); } else toScene('menu'); audio.music('hoopsTitle', 0.6); }
+        }
+        return;
+      }
+      let ok = false;
+      if (st.id === 'move') ok = rd(p.x, p.d, G.ring.x, G.ring.d) < 11;
+      else if (st.id === 'turbo') { ok = rd(p.x, p.d, G.ring.x, G.ring.d) < 11 && T.usedTurbo; if (!ok && rd(p.x, p.d, G.ring.x, G.ring.d) < 11 && T.t > 0.5 && !T.warned) { T.warned = true; say(p, 'USE TURBO!', '#ff8a8a'); } }
+      else if (st.id === 'shoot') ok = T.flag === 'perfect';
+      else if (st.id === 'three') ok = T.made && T.made.pts === 3;
+      else if (st.id === 'dunk') ok = T.made && T.made.kind === 'dunk';
+      else if (st.id === 'cross') ok = T.crossed && p.hasBall && p.x > o.x + 14;
+      else if (st.id === 'steal') ok = T.flag === 'steal';
+      else if (st.id === 'block') ok = T.flag === 'block';
+      else if (st.id === 'clear') ok = !!T.made;
+      if (ok) { T.done = 0.001; audio.sfx('ach'); bannerOn(T.i + 1 === TUT.length ? 'YOU ARE READY!' : 'NICE!', T.i + 1 === TUT.length ? 'TIME TO HOOP' : 'NEXT DRILL', '#9cf26b', 1.2); return; }
+      // the ball got away from the drill: reset it
+      const wantOwner = st.bot === 'dribble' || st.bot === 'shooter' ? o : p;
+      if (b.owner !== wantOwner || G.phase === 'score') T.idle += dt; else T.idle = 0;
+      if (T.idle > (G.phase === 'score' ? 1.0 : 1.5) || (st.id === 'cross' && p.x > HX - 40)) tutRearm();
+    }
+    function tutBot(p, dt) {
+      const c = p.ctl, A = p.ai, o = G.p[0], b = G.ball;
+      A.t += dt;
+      const was = c.shoot; let shoot = false;
+      c.mx = 0; c.my = 0; c.move = false; c.turbo = false;
+      const goTo = (x, d) => { const dx = x - p.x, dd = (d - p.d) * DS; if (Math.abs(dx) > 3) c.mx = Math.sign(dx) * 0.7; if (Math.abs(dd) > 3) c.my = Math.sign(dd) * 0.7; };
+      if (A.mode === 'guard' && b.owner === o) {
+        // a slow defender who lunges to one side every so often
+        A.lunge -= dt;
+        if (A.lunge <= -1.2) { A.lunge = 0.45; A.ldir = Math.random() < 0.5 ? -1 : 1; say(p, 'LUNGE', '#ffd23f'); }
+        if (A.lunge > 0) { c.my = A.ldir; p.vd = A.ldir * 0.75; }
+        else goTo(o.x + 22, o.d);
+      } else if (A.mode === 'dribble' && b.owner === p) {
+        // sways side to side and switches hands
+        goTo(HX - 150, 0.5 + Math.sin(A.t * 0.9) * 0.18);
+        if (Math.floor(A.t / 2.4) !== Math.floor((A.t - dt) / 2.4)) { b.side = -(b.side || 1); }
+      } else if (A.mode === 'shooter' && b.owner === p) {
+        if (p.state === 'shoot') shoot = p.meter < 0.86;
+        else if (A.t > 1.6 && p.h === 0) { shoot = true; A.t = 0; }
+      }
+      c.shoot = shoot; c.shootHit = shoot && !was; c.shootUp = !shoot && was; p.prevShoot = shoot;
     }
     function setupCheck() {
       const off = G.p[G.poss], def = G.p[1 - G.poss];
@@ -287,7 +375,8 @@
           const there = pu ? goTo(pu.x, pu.d, 3) : goTo(A.tx, A.td, 6);
           const open = od > 26 || o.buffs.freeze > 0 || o.state === 'fall';
           const inPath = o.x > p.x - 4 && Math.abs((o.d - p.d) * DS) < 14 && od < 28;
-          if (inPath && p.crossCd <= 0 && Math.random() < dt * 2.2) c.move = true;
+          const ballToward = Math.sign(o.d - p.d || 1) === (G.ball.side || 1);
+          if (p.crossCd <= 0 && od < 24 && ((inPath && Math.random() < dt * 1.6) || (ballToward && Math.random() < dt * D.protect) || (o.lag > 0 && Math.random() < dt * 6))) c.move = true;
           if (A.plan === 'drive') {
             c.turbo = p.turbo > 25 && (inPath || dist < 70);
             const dunkR = 20 + p.ch.dnk * 4;
@@ -307,7 +396,7 @@
           if (!A.seenShot) { A.seenShot = true; A.jumpT = Math.random() < D.contest ? D.react * U.rand(0.6, 1.2) : -1; }
         } else A.seenShot = false;
         if (A.jumpT >= 0) { A.jumpT -= dt; if (A.jumpT < 0) { shoot = true; A.jumpT = -1; } }
-        if (od < 18 && p.stealCd <= 0 && o.state !== 'shoot' && Math.random() < dt * D.steal) c.move = true;
+        if (p.stealCd <= 0 && p.lag <= 0) { if (stealable(p, o) && Math.random() < dt * D.steal * 4) c.move = true; else if (od < 16 && Math.random() < dt * D.whiff) c.move = true; }
       } else {
         // loose ball or a shot in the air: chase where it will come down
         const tx = b.state === 'shot' ? HX - 24 : b.x + b.vx * 0.3, td = b.state === 'shot' ? HD : b.d + b.vd * 0.3;
@@ -331,8 +420,8 @@
         case 'title': updTitle(dt); break;
         case 'menu': updMenu(); break;
         case 'pick': updPick(); break;
-        case 'how': if (input.menu('back') || input.menu('confirm') || input.mouse.pressed) { audio.sfx('back'); toScene('menu'); S.sel = 4; } break;
-        case 'achs': if (input.menu('back') || input.menu('confirm') || input.mouse.pressed) { audio.sfx('back'); toScene('menu'); S.sel = 5; } break;
+        case 'how': if (input.menu('back') || input.menu('confirm') || input.mouse.pressed) { audio.sfx('back'); toScene('menu'); S.sel = 5; } break;
+        case 'achs': if (input.menu('back') || input.menu('confirm') || input.mouse.pressed) { audio.sfx('back'); toScene('menu'); S.sel = 6; } break;
         case 'game': updGame(dt); break;
         case 'over': updOver(dt); break;
       }
@@ -343,6 +432,7 @@
     }
     function menuItems() {
       return [
+        { label: hs.tutDone ? 'TUTORIAL' : 'TUTORIAL (START HERE)', id: 'tut' },
         { label: '1 PLAYER VS CPU', id: '1p' },
         { label: '2 PLAYERS', id: '2p', disabled: input.touchMode },
         { label: 'CPU: ' + DIFFS[hs.opts.diff].name, id: 'diff' },
@@ -361,14 +451,16 @@
     function updMenu() {
       const items = menuItems();
       S.sel = ARC.menuNav(S.sel, items.length, items);
-      const mm = ARC.menuMouse(items, S.sel, W / 2, 92, 13);
+      const mm = ARC.menuMouse(items, S.sel, W / 2, 84, 13);
       S.sel = mm.sel;
       if (input.menu('back')) { audio.sfx('back'); api.exit(); return; }
       const id = items[S.sel].id;
       if ((id === 'diff' || id === 'len') && (input.menu('left') || input.menu('right'))) cycle(id, input.menu('left') ? -1 : 1);
       if ((input.menu('confirm') || mm.click) && !items[S.sel].disabled) {
         audio.sfx('confirm');
-        if (id === '1p' || id === '2p') { S.two = id === '2p'; S.pick = 0; toScene('pick'); }
+        if (id === 'tut') { S.after = null; startGame(true); }
+        else if ((id === '1p' || id === '2p') && !hs.tutDone) { S.after = id; startGame(true); }
+        else if (id === '1p' || id === '2p') { S.two = id === '2p'; S.pick = 0; toScene('pick'); }
         else if (id === 'diff' || id === 'len') cycle(id, 1);
         else if (id === 'how') toScene('how');
         else if (id === 'achs') toScene('achs');
@@ -407,7 +499,7 @@
           const id = items[S.pauseSel].id; audio.sfx('confirm');
           if (id === 'resume') S.paused = false;
           else if (id === 'settings') api.openSettings(() => {});
-          else if (id === 'restart') startGame();
+          else if (id === 'restart') { if (G.tut) tutSetup(G.tut.i); else startGame(); S.paused = false; }
           else { G = null; S.paused = false; toScene('menu'); audio.music('hoopsTitle', 0.6); }
         }
         return;
@@ -422,7 +514,8 @@
       G.flash = Math.max(0, G.flash - dt * 3);
       G.hype = U.approach(G.hype, 0.2, dt * 0.15);
       if (G.banner) { G.banner.t += dt; if (G.banner.t > G.banner.dur) G.banner = null; }
-      for (const p of G.p) { if (p.human) readHuman(p); else setBot(p, dt); }
+      for (const p of G.p) { if (p.human) readHuman(p); else if (G.tut) tutBot(p, dt); else setBot(p, dt); }
+      if (G.tut) { tutUpdate(dt); if (!G) return; }
       if (G.phase === 'check') {
         for (const p of G.p) { updPlayer(p, dt, true); }
         holdBall(dt);
@@ -440,11 +533,12 @@
         for (const p of G.p) updPlayer(p, dt, false);
         separate();
         updBall(dt);
-        updPowers(dt);
+        if (!G.tut) updPowers(dt); else if (G.pending) { const f = G.pending; G.pending = null; f(); }
       } else if (G.phase === 'score') {
         for (const p of G.p) { updPlayer(p, dt, true); }
         updBall(dt);
-        if (G.phaseT > 1.4) {
+        if (G.tut) { /* the tutorial resets the drill itself */ }
+        else if (G.phaseT > 1.4) {
           if (gameDecided()) return endGame();
           G.poss = 1 - G.scorer; setupCheck();
           if (!G.L.to && !G.ot && G.clock <= 0) { G.ot = true; bannerOn('TIED UP!', 'NEXT BUCKET WINS', '#ffd23f', 1.4); }
@@ -512,15 +606,16 @@
       const c = p.ctl, o = G.p[1 - p.i];
       p.st += dt; p.blink = Math.max(0, p.blink - dt);
       p.shootCd -= dt; p.stealCd -= dt; p.crossCd -= dt; p.lag -= dt;
+      p.ankleSafe = (p.ankleSafe || 0) - dt;
       for (const k in p.buffs) p.buffs[k] = Math.max(0, p.buffs[k] - (k === 'double' ? 0 : dt));
       if (p.label) { p.label.t += dt; if (p.label.t > 0.9) p.label = null; }
       // vertical motion
       if (p.h > 0 || p.vh > 0) {
         p.vh -= PGRAV * dt; p.h += p.vh * dt;
-        if (p.h <= 0) { p.h = 0; p.vh = 0; if (p.state === 'shoot' && p.hasBall) releaseShot(p); if (p.state === 'shoot' || p.state === 'block' || p.state === 'dunk') { p.state = 'idle'; p.st = 0; } audio.sfx('squeak'); }
+        if (p.h <= 0) { p.h = 0; p.vh = 0; if (p.blockJump) { p.blockJump = false; p.lag = Math.max(p.lag, 0.18); } if (p.state === 'shoot' && p.hasBall) releaseShot(p); if (p.state === 'shoot' || p.state === 'block' || p.state === 'dunk') { p.state = 'idle'; p.st = 0; } audio.sfx('squeak'); }
       }
       if (p.state === 'shoot') {
-        p.meter += dt / 0.6;
+        p.meter += dt / (G.tut && p.human ? 0.75 : 0.6);
         if (c.shootUp || p.meter >= 1.2) releaseShot(p);
       }
       if (p.state === 'dunk') return updDunk(p, dt);
@@ -533,7 +628,7 @@
       if (p.state === 'fall') { if (p.st > 0.9) { p.state = 'idle'; p.st = 0; } return; }
       // turbo
       p.turboOn = c.turbo && (p.turbo > 0 || p.buffs.shoes > 0) && (c.mx || c.my);
-      if (p.turboOn) { if (!p.buffs.shoes) p.turbo = Math.max(0, p.turbo - 30 * dt); } else p.turbo = Math.min(100, p.turbo + 13 * dt);
+      if (p.turboOn) { if (!p.buffs.shoes) p.turbo = Math.max(0, p.turbo - 24 * dt); } else p.turbo = Math.min(100, p.turbo + 14 * dt);
       // run
       const base = (76 + p.ch.spd * 6) * (p.hasBall ? 0.96 : 1.03) * (p.lag > 0 ? 0.45 : 1) * (p.buffs.shoes > 0 ? 1.15 : 1);
       const spd = base * (p.turboOn ? 1.42 : 1);
@@ -541,11 +636,12 @@
       if (mx && my) { mx *= 0.75; my *= 0.75; }
       const air = p.h > 0;
       if (p.state === 'cross') {
-        if (p.st > 0.3) { p.state = 'run'; p.st = 0; }
+        if (p.st > 0.28) { p.state = 'run'; p.st = 0; }
       } else {
-        const acc = air ? 160 : 900;
-        p.vx = U.approach(p.vx, mx * spd, acc * dt);
-        p.vd = U.approach(p.vd, my * spd / DS, acc / DS * dt);
+        // eased acceleration: quick but never twitchy, and a short glide when you let go
+        const k = 1 - Math.exp(-dt * (air ? 2 : (mx || my) ? 11 : 9));
+        p.vx += (mx * spd - p.vx) * k;
+        p.vd += (my * spd / DS - p.vd) * k;
       }
       p.x = U.clamp(p.x + p.vx * dt, XMIN, XMAX - 6);
       p.d = U.clamp(p.d + p.vd * dt, 0.02, 0.98);
@@ -553,7 +649,7 @@
       const moving = Math.abs(p.vx) > 8 || Math.abs(p.vd) > 0.05;
       if (!air && p.state !== 'reach' && p.state !== 'cross') p.state = moving ? 'run' : 'idle';
       if (moving) p.runPh += dt * (spd / 10);
-      if (p.hasBall) p.facing = c.mx ? Math.sign(c.mx) : p.x < HX - 4 ? 1 : p.facing;
+      if (p.hasBall) { if (c.mx && Math.sign(c.mx) !== p.facing) { p.faceT = (p.faceT || 0) + dt; if (p.faceT > 0.08) { p.facing = Math.sign(c.mx); p.faceT = 0; } } else p.faceT = 0; }
       else if (G.ball.owner) p.facing = G.ball.owner.x >= p.x ? 1 : -1;
       else p.facing = G.ball.x >= p.x ? 1 : -1;
       if (p.turboOn && Math.random() < dt * 10) G.parts.push({ x: p.x - p.facing * 4, d: p.d, h: 2, vx: -p.facing * 20, vh: 20, life: 0.3, max: 0.3, c: p.buffs.shoes > 0 ? '#3df2ff' : '#e8e0ff', s: 1 });
@@ -562,44 +658,55 @@
         if (p.hasBall && !air && p.crossCd <= 0) crossover(p, o);
         else if (!p.hasBall && p.stealCd <= 0) trySteal(p, o);
       }
-      if (c.shootHit && p.shootCd <= 0 && !air) {
+      if (c.shootHit) p.shootBuf = 0.15;
+      p.shootBuf = (p.shootBuf || 0) - dt;
+      if (p.shootBuf > 0 && p.shootCd <= 0 && !air && p.state !== 'reach') {
+        p.shootBuf = 0;
         if (p.hasBall) startShot(p, o);
-        else { p.vh = 104 + (p.buffs.giant > 0 ? 18 : 0) + p.ch.def * 3; p.h = 0.01; p.state = 'block'; p.st = 0; p.shootCd = 0.55; }
+        else { p.vh = 104 + (p.buffs.giant > 0 ? 18 : 0) + p.ch.def * 3; p.h = 0.01; p.state = 'block'; p.st = 0; p.shootCd = 0.6; p.blockJump = true; }
       }
       if (p.hasBall && !p.cleared && hoopDist(p.x, p.d) > R3 + 3) { p.cleared = true; say(p, 'CLEARED', '#9cf26b'); }
       // power-ups
       for (const q of G.powers) if (!q.taken && rd(p.x, p.d, q.x, q.d) < 13) takePower(p, q);
     }
+    // The ball sits on one side of the dribbler. A crossover moves it to the other side.
+    function ballSpot(p) { const b = G.ball; return { x: p.x + p.facing * 5, d: p.d + (b.side || 1) * 0.045 }; }
+    function handSpot(p, toward) { const dx = toward.x - p.x, dd = (toward.d - p.d) * DS, L = Math.hypot(dx, dd) || 1, r = Math.min(L, 11 + (p.buffs.giant > 0 ? 6 : 0)); return { x: p.x + dx / L * r, d: p.d + dd / L * r / DS }; }
+    function exposed(h) { const b = G.ball; return b.owner === h && b.state === 'held' && h.state !== 'cross' && h.state !== 'shoot' && h.state !== 'dunk' && b.h < 6.5; }
+    function stealable(def, h) { if (!exposed(h)) return false; const bs = ballSpot(h), hs = handSpot(def, bs); return rd(hs.x, hs.d, bs.x, bs.d) < 7 + (def.ch.def - 3) + (def.buffs.giant > 0 ? 5 : 0); }
     function crossover(p, o) {
-      p.state = 'cross'; p.st = 0; p.crossCd = 0.75;
+      p.state = 'cross'; p.st = 0; p.crossCd = 0.85;
+      const b = G.ball;
       const away = p.d >= o.d ? 1 : -1;
       const dir = p.ctl.my || away;
-      p.vd = dir * 1.25; p.vx = (p.ctl.mx || 1) * 70;
+      b.side = dir;
+      p.vd = dir * 1.15; p.vx = (p.ctl.mx || p.facing) * 60;
       audio.sfx('dribble'); audio.sfx('squeak');
       const od = rd(p.x, p.d, o.x, o.d);
-      if (od < 26 && o.h === 0 && o.state !== 'fall') {
-        const ch = 0.1 + (p.ch.spd - 3) * 0.04 + (o.lag > 0 ? 0.25 : 0) + (Math.abs(o.vx) + Math.abs(o.vd) * DS > 70 ? 0.1 : 0) - (o.ch.def - 3) * 0.03;
-        if (Math.random() < ch) {
-          o.state = 'fall'; o.st = 0; o.vx = 0; o.vd = 0;
-          p.stats.ankles++; say(p, 'ANKLES!', '#ffd23f'); bannerOn('ANKLES!', p.ch.name + ' SHOOK ' + o.ch.name, '#ffd23f', 1);
-          audio.sfx('crowd', 0.6); G.hype = 1; G.trauma = 0.3;
-          if (p.human) ARC.unlock('h_ankles');
-        }
-      }
+      // Ankles only fall when the defender has committed the wrong way: lunging, reaching or recovering.
+      const wrongWay = Math.sign(o.vd) === -dir && Math.abs(o.vd * DS) > 75;
+      const committed = o.state === 'reach' || o.lag > 0 || wrongWay;
+      if (od < 22 && o.h === 0 && o.state !== 'fall' && committed && (o.ankleSafe || 0) <= 0) {
+        o.state = 'fall'; o.st = 0; o.vx = 0; o.vd = 0; o.ankleSafe = 7;
+        p.stats.ankles++; say(p, 'ANKLES!', '#ffd23f'); bannerOn('ANKLES!', p.ch.name + ' SHOOK ' + o.ch.name, '#ffd23f', 1);
+        audio.sfx('crowd', 0.6); G.hype = 1; G.trauma = 0.3;
+        if (p.human) ARC.unlock('h_ankles');
+        if (G.tut) G.tut.flag = 'ankles';
+      } else if (od < 30) say(p, 'SHAKE', '#e8e0ff');
+      if (G.tut) G.tut.crossed = true;
     }
     function trySteal(p, o) {
-      p.state = 'reach'; p.st = 0; p.stealCd = 0.8; audio.sfx('swipe');
+      p.state = 'reach'; p.st = 0; p.stealCd = 0.9; audio.sfx('swipe');
       const b = G.ball;
-      if (b.owner === o && o.state !== 'shoot' && o.state !== 'dunk' && rd(p.x, p.d, o.x, o.d) < 20 + (p.buffs.giant > 0 ? 8 : 0)) {
-        const ch = 0.2 + (p.ch.def - 3) * 0.05 + (o.turboOn ? 0.12 : 0) - (o.state === 'cross' ? 0.15 : 0) + (p.buffs.giant > 0 ? 0.12 : 0) - (o.ch.spd - 3) * 0.02;
-        if (Math.random() < ch) {
-          giveBall(p, false); p.stats.steals++;
-          say(p, 'STOLEN!', '#9cf26b'); audio.sfx('crowd', 0.4); G.hype = 0.8;
-          o.lag = 0.5; return;
-        }
+      if (b.owner === o && stealable(p, o)) {
+        giveBall(p, false); p.stats.steals++;
+        say(p, 'STOLEN!', '#9cf26b'); audio.sfx('crowd', 0.4); G.hype = 0.8;
+        o.lag = 0.5; if (G.tut) G.tut.flag = 'steal'; return;
       }
       if (b.state === 'loose' && rd(p.x, p.d, b.x, b.d) < 18 && b.h < 30) { giveBall(p, !!(b.shotBy && b.shotBy.i === p.i)); b.shotBy = null; return; }
-      p.lag = 0.35;
+      // a whiff costs you: you're off balance for a moment
+      p.lag = 0.45;
+      if (b.owner === o && rd(p.x, p.d, o.x, o.d) < 30) say(p, 'REACHED', '#ff8a8a');
     }
     function startShot(p, o) {
       if (!p.cleared) { say(p, 'CLEAR IT!', '#ff3b4a'); audio.sfx('error'); p.shootCd = 0.3; return; }
@@ -630,17 +737,17 @@
       if (!p.hasBall) { p.state = p.h > 0 ? 'shoot' : 'idle'; return; }
       const o = G.p[1 - p.i], q = p.meter, w = greenW(p), off = Math.abs(q - 0.86);
       const timing = off <= w ? 'perfect' : off <= w + 0.13 ? 'good' : 'bad';
+      if (G.tut && p.i === 0 && timing === 'perfect') G.tut.flag = 'perfect';
       say(p, timing === 'perfect' ? 'PERFECT' : timing === 'good' ? 'GOOD' : q < 0.86 ? 'EARLY' : 'LATE', timing === 'perfect' ? '#9cf26b' : timing === 'good' ? '#ffd23f' : '#ff8a8a');
       p.meter = 0; p.shootCd = 0.4; p.state = p.h > 0 ? 'shoot' : 'idle';
       const dist = hoopDist(p.x, p.d), pts = dist > R3 ? 3 : 2;
       p.stats.fga++; if (pts === 3) p.stats.tpa++;
       // block?
       const od = rd(p.x, p.d, o.x, o.d);
-      if (o.h > 7 && od < 20 + (o.buffs.giant > 0 ? 8 : 0) && o.buffs.freeze <= 0) {
-        const bc = 0.26 + (o.ch.def - 3) * 0.06 + (o.buffs.giant > 0 ? 0.2 : 0) + (timing === 'bad' ? 0.12 : 0) - (p.ch.big ? 0 : 0) + (o.ch.big ? 0.06 : 0);
-        if (Math.random() < bc) return blocked(p, o);
-      }
-      const make = Math.random() < shotChance(p, timing);
+      if (canBlock(o, p, p.h + 34)) return blocked(p, o);
+      // A perfect release with nobody in your face always drops. Everything else is a percentage.
+      const open = od > 30 || o.buffs.freeze > 0 || o.state === 'fall' || (o.h === 0 && od > 18 && o.x < p.x);
+      const make = (timing === 'perfect' && open && dist <= R3 + 40) || Math.random() < shotChance(p, timing);
       launch(p, make, pts, timing);
     }
     function launch(p, make, pts, timing) {
@@ -656,12 +763,19 @@
       b.x = sx; b.d = sd; b.h = sh;
       G.shotClock = SHOT_CLOCK;
     }
+    function reachTop(o) { return o.h + 44 * (o.ch.big ? 1.15 : 1) * (o.buffs.giant > 0 ? 1.35 : 1); }
+    function canBlock(o, p, ballH) {
+      if (o.buffs.freeze > 0 || o.state === 'fall' || o.h < 5) return false;
+      const od = rd(p.x, p.d, o.x, o.d);
+      return o.vh > -45 && od < 15 + (o.buffs.giant > 0 ? 8 : 0) + (o.ch.def - 3) && o.x > p.x - 4 && reachTop(o) >= ballH - 2;
+    }
     function blocked(p, o) {
       const b = G.ball;
       for (const q of G.p) q.hasBall = false;
       b.owner = null; b.state = 'loose'; b.last = o; b.shotBy = p;
       b.x = p.x + 4; b.d = p.d; b.h = p.h + 32;
       b.vx = -U.rand(80, 150); b.vd = U.rand(-0.6, 0.6); b.vh = U.rand(40, 120);
+      if (G.tut && o.i === 0) G.tut.flag = 'block';
       o.stats.blocks++; say(o, 'BLOCKED!', '#ff6ab0'); bannerOn('REJECTED!', o.ch.name.split(' ')[0] + ' SAYS NO', '#ff6ab0', 1);
       audio.sfx('rejected'); audio.sfx('crowd', 0.7); G.trauma = 0.5; G.hype = 1;
     }
@@ -675,8 +789,8 @@
           const o = G.p[1 - p.i];
           p.stats.fga++;
           const odd = rd(o.x, o.d, p.x, p.d), near = o.buffs.freeze <= 0 && o.state !== 'fall' && odd < 24;
-          if (near && Math.random() < (o.h > 6 ? 0.42 : 0.16) + (o.ch.def - 3) * 0.06 + (o.buffs.giant > 0 ? 0.2 : 0) + (o.ch.big ? 0.06 : 0) - (p.ch.dnk - 3) * 0.05) { p.state = 'block'; p.vh = 0; return blocked(p, o); }
-          const make = Math.random() < 0.84 + (p.ch.dnk - 3) * 0.03 + (p.onFire > 0 ? 0.08 : 0) - (near ? 0.12 : 0);
+          if (near && o.h > 5 && odd < 22 && reachTop(o) >= RIM_H - 4 + (p.ch.dnk - 3) * 2) { p.state = 'block'; p.vh = 0; return blocked(p, o); }
+          const make = !near || Math.random() < 0.8 + (p.ch.dnk - 3) * 0.05 + (p.onFire > 0 ? 0.1 : 0);
           const b = G.ball; for (const q of G.p) q.hasBall = false;
           b.owner = null; b.last = p; b.shotBy = p;
           if (make) {
@@ -701,7 +815,7 @@
       const prev = b.dribPh;
       b.dribPh += dt * (p.turboOn ? 11 : 8);
       if (Math.floor(b.dribPh / Math.PI) !== Math.floor(prev / Math.PI)) audio.sfx('dribble');
-      b.x = p.x + p.facing * 7; b.d = p.d + 0.01; b.h = 2 + Math.abs(Math.cos(b.dribPh)) * 13;
+      const bs = ballSpot(p); b.x = U.lerp(b.x, bs.x, 0.5); b.d = U.lerp(b.d, bs.d, 0.5); b.h = 2 + Math.abs(Math.cos(b.dribPh)) * 13;
     }
     function updBall(dt) {
       const b = G.ball;
@@ -730,7 +844,7 @@
       // grab it
       let best = null, bd = 1e9;
       for (const p of G.p) {
-        if (p.buffs.freeze > 0 || p.state === 'fall') continue;
+        if (p.buffs.freeze > 0 || p.state === 'fall' || p.tutAway) continue;
         const reach = 26 + p.h + (p.buffs.giant > 0 ? 14 : 0) + (p.ch.big ? 4 : 0);
         const dd = rd(p.x, p.d, b.x, b.d);
         if (dd < 12 + (p.buffs.giant > 0 ? 6 : 0) && b.h < reach && dd < bd) { bd = dd; best = p; }
@@ -785,6 +899,7 @@
       audio.sfx('crowd', v >= 3 ? 1 : 0.5); G.hype = 1;
       for (let i = 0; i < 14; i++) G.parts.push({ x: HX + U.rand(-6, 6), d: HD, h: RIM_H - 4, vx: U.rand(-50, 50), vh: U.rand(20, 110), life: 0.7, max: 0.7, c: ['#ffd23f', '#ffffff', p.ch.jersey][i % 3], s: 1, g: 300 });
       G.phase = 'score'; G.phaseT = 0; G.scorer = p.i;
+      if (G.tut && p.i === 0) G.tut.made = { pts, kind };
       p.state = p.h > 0 ? p.state : 'celebrate'; p.st = 0;
     }
     function separate() {
@@ -928,6 +1043,12 @@
         ctx.fillStyle = P.color; ctx.fillRect(x - 4, y - 14 + bob, 8, 8); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 2, y - 12 + bob, 2, 2);
         ctx.strokeStyle = P.color; ctx.globalAlpha = 0.5 + Math.sin(q.t * 8) * 0.3; ctx.strokeRect(x - 6.5, y - 16.5 + bob, 13, 12); ctx.globalAlpha = 1;
       }
+      if (G.ring) {
+        const x = Math.round(G.ring.x), y = Math.round(fy(G.ring.d)), pul = 1 + Math.sin(G.t * 6) * 0.15;
+        ctx.strokeStyle = '#ffd23f'; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.ellipse(x, y, 12 * pul, 12 * pul * FD / DS, 0, 0, 7); ctx.stroke();
+        ctx.globalAlpha = 0.25; ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.ellipse(x, y, 10, 10 * FD / DS, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+        ctx.fillStyle = '#ffd23f'; ctx.fillRect(x - 1, y - 22 + Math.sin(G.t * 5) * 2, 3, 6); ctx.fillRect(x - 3, y - 17 + Math.sin(G.t * 5) * 2, 7, 2);
+      }
       // shadows
       const b = G.ball;
       ctx.fillStyle = 'rgba(0,0,0,.32)';
@@ -946,6 +1067,13 @@
       // particles
       for (const q of G.parts) { ctx.globalAlpha = Math.min(1, q.life / q.max * 2); ctx.fillStyle = q.c; ctx.fillRect(Math.round(q.x), Math.round(fy(q.d) - q.h), q.s + 1, q.s + 1); }
       ctx.globalAlpha = 1;
+      // a human defender sees the ball flash when it is low enough to steal
+      for (const d of G.p) {
+        const h = G.p[1 - d.i];
+        if (!d.human || b.owner !== h || !exposed(h) || rd(d.x, d.d, h.x, h.d) > 34) continue;
+        const ok = stealable(d, h), x = Math.round(b.x), y = Math.round(fy(b.d) - b.h - 3);
+        ctx.strokeStyle = ok ? '#9cf26b' : 'rgba(255,255,255,.6)'; ctx.strokeRect(x - 4.5, y - 4.5, 9, 9);
+      }
       // labels over players
       for (const p of G.p) drawTags(ctx, p);
       for (const n of G.nums) { ctx.globalAlpha = Math.min(1, (1 - n.t) * 3); txt(ctx, n.text, n.x, n.y - n.t * 16, { color: n.color, align: 'center', outline: '#000' }); }
@@ -980,7 +1108,19 @@
       if (p.label) { const a = Math.min(1, (0.9 - p.label.t) * 4); ctx.globalAlpha = a; tiny(ctx, p.label.text, Math.round(p.x), top - 20 - p.label.t * 8, p.label.color, 'center'); ctx.globalAlpha = 1; }
     }
     function bar(ctx, x, y, w, v, col) { ctx.fillStyle = '#0c0816'; ctx.fillRect(x - 1, y - 1, w + 2, 5); ctx.fillStyle = '#2a2040'; ctx.fillRect(x, y, w, 3); ctx.fillStyle = col; ctx.fillRect(x, y, Math.round(w * U.clamp(v, 0, 1)), 3); }
+    function drawTutHUD(ctx) {
+      const T = G.tut, st = TUT[T.i], lines = st.text();
+      ARC.panel(ctx, 20, 2, W - 40, 40, { fill: 'rgba(10,6,24,.94)', border: T.done > 0 ? '#9cf26b' : '#3df2ff' });
+      tiny(ctx, 'TUTORIAL  ' + (T.i + 1) + '/' + TUT.length, 28, 7, '#8d82ad');
+      txt(ctx, st.title, W - 28, 5, { color: T.done > 0 ? '#9cf26b' : '#ffd23f', align: 'right', shadow: '#000' });
+      tiny(ctx, lines[0], W / 2, 20, '#ffffff', 'center'); tiny(ctx, lines[1], W / 2, 30, '#e8e0ff', 'center');
+      for (let i = 0; i < TUT.length; i++) { ctx.fillStyle = i < T.i || (i === T.i && T.done > 0) ? '#9cf26b' : i === T.i ? '#ffd23f' : '#2a2040'; ctx.fillRect(W / 2 - TUT.length * 5 + i * 10, 46, 8, 2); }
+      const p = G.p[0];
+      if (st.id === 'turbo' || st.id === 'dunk') { bar(ctx, 30, H - 12, 60, p.turbo / 100, p.turbo > 30 ? '#ffd23f' : '#ff8a2a'); tiny(ctx, 'TURBO', 60, H - 7, '#8d82ad', 'center'); }
+      tiny(ctx, 'ESC: PAUSE / RESTART DRILL', W - 8, H - 8, '#5d5470', 'right');
+    }
     function drawHUD(ctx) {
+      if (G.tut) return drawTutHUD(ctx);
       const [a, b] = G.p;
       ARC.panel(ctx, W / 2 - 104, 2, 208, 30, { fill: 'rgba(10,6,24,.92)', border: '#3a2d63' });
       const side = (p, x, al) => {
@@ -1039,9 +1179,9 @@
     }
     function drawMenu(ctx) {
       drawLogo(ctx, 18, 2);
-      ARC.drawMenu(ctx, menuItems(), S.sel, W / 2, 92, { gap: 13 });
+      ARC.drawMenu(ctx, menuItems(), S.sel, W / 2, 84, { gap: 13 });
       const id = menuItems()[S.sel].id;
-      const hint = id === '2p' && input.touchMode ? '2 PLAYERS NEEDS A KEYBOARD' : id === 'diff' || id === 'len' ? 'LEFT/RIGHT TO CHANGE' : id === '2p' ? 'P1 USES WASD  P2 USES THE ARROWS' : '';
+      const hint = (id === '1p' || id === '2p') && !hs.tutDone ? 'THE TUTORIAL COMES FIRST. IT TAKES 3 MINUTES' : id === '2p' && input.touchMode ? '2 PLAYERS NEEDS A KEYBOARD' : id === 'diff' || id === 'len' ? 'LEFT/RIGHT TO CHANGE' : id === '2p' ? 'P1 USES WASD  P2 USES THE ARROWS' : '';
       if (hint) tiny(ctx, hint, W / 2, H - 10, '#8d82ad', 'center');
     }
     function drawPick(ctx) {
@@ -1074,14 +1214,14 @@
         ['MOVE', input.touchMode ? 'THUMB PAD' : 'WASD  (P2: ARROWS)'],
         ['SHOOT', 'HOLD ' + keyOf('hoops', 'shoot') + ', LET GO IN THE GREEN'],
         ['DUNK', 'TURBO + SHOOT NEAR THE RIM'],
-        ['CROSSOVER', keyOf('hoops', 'move') + ' WITH THE BALL. CAN DROP DEFENDERS'],
-        ['STEAL', keyOf('hoops', 'move') + ' ON DEFENSE. MISS AND YOU STUMBLE'],
-        ['BLOCK', keyOf('hoops', 'shoot') + ' ON DEFENSE TO JUMP'],
+        ['CROSSOVER', keyOf('hoops', 'move') + ' WITH BALL. DROPS A LUNGING DEFENDER'],
+        ['STEAL', keyOf('hoops', 'move') + ' WHEN THE BALL FLASHES LOW. WHIFFS COST YOU'],
+        ['BLOCK', keyOf('hoops', 'shoot') + ' TO JUMP AS THEY RISE. GET IN THEIR FACE'],
         ['TURBO', 'HOLD ' + keyOf('hoops', 'turbo') + '. DRAINS FAST']
       ];
       L.forEach(([a, b], i) => { tiny(ctx, a, 40, 30 + i * 12, '#3df2ff'); tiny(ctx, b, 110, 30 + i * 12, '#e8e0ff'); });
       if (!input.touchMode) tiny(ctx, 'P2 KEYS: ARROWS MOVE  ' + keyOf('hoops2', 'shoot') + ' SHOOT  ' + keyOf('hoops2', 'move') + ' CROSS/STEAL  ' + keyOf('hoops2', 'turbo') + ' TURBO', W / 2, 118, '#ff6ab0', 'center');
-      const R2 = ['AFTER A MISS OR STEAL, CLEAR THE BALL PAST THE 3-POINT LINE.', 'MAKE 3 IN A ROW AND YOU ARE BLAZING: BIGGER GREEN WINDOW.', 'GRAB POWER-UPS ON THE FLOOR: FIREBALL, ROCKET SHOES,', 'DOUBLE UP, ICE PACK AND GROWTH SPURT.', 'SHOT CLOCK IS 14 SECONDS. A TIE GOES TO SUDDEN DEATH.'];
+      const R2 = ['PERFECT RELEASE + WIDE OPEN = ALWAYS MONEY. CLEAR IT AFTER MISSES.', 'MAKE 3 IN A ROW AND YOU ARE BLAZING: BIGGER GREEN WINDOW.', 'GRAB POWER-UPS ON THE FLOOR: FIREBALL, ROCKET SHOES,', 'DOUBLE UP, ICE PACK AND GROWTH SPURT.', 'SHOT CLOCK IS 14 SECONDS. A TIE GOES TO SUDDEN DEATH.'];
       R2.forEach((s, i) => tiny(ctx, s, W / 2, 134 + i * 10, '#8d82ad', 'center'));
       tiny(ctx, 'PRESS ANY KEY', W / 2, H - 10, '#ffffff', 'center');
     }
@@ -1121,7 +1261,7 @@
       autoPause() { if (S.scene === 'game' && !S.paused && G && G.phase !== 'over') { S.paused = true; S.pauseSel = 0; } },
       isPaused() { return S.paused || S.scene !== 'game'; },
       destroy() { audio.music(null); },
-      _debug: { get G() { return G; }, S, startGame }
+      _debug: { get G() { return G; }, S, startGame, stealable: (d, h) => stealable(d, h), hoopDist: (x, d) => hoopDist(x, d) }
     };
   }
 

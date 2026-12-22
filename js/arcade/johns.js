@@ -148,8 +148,8 @@
       const fy = room.h - 2 * TS, taken = new Set();
       for (let i = 0; i < 3; i++) { const ped = { kind: 'skill', x: (11 + i * 3) * TS, y: fy }; stockSkill(ped, taken); taken.add(ped.skill); Wd.pedestals.push(ped); }
       const mean = shopMean();
-      Wd.pedestals.push({ kind: 'med', x: 20 * TS, y: fy, stock: R.diff.shopMed, bought: 0, base: Math.max(8, Math.round(mean * 0.14)) });
-      Wd.pedestals.push({ kind: 'reroll', x: 22.5 * TS, y: fy, n: 0, base: Math.max(4, Math.round(mean * 0.07)) });
+      Wd.pedestals.push({ kind: 'med', x: 20 * TS, y: fy, stock: R.diff.shopMed, bought: 0, base: Math.max(10, Math.round(mean * 0.18)) });
+      Wd.pedestals.push({ kind: 'reroll', x: 22.5 * TS, y: fy, n: 0, base: Math.max(5, Math.round(mean * 0.1)) });
       Wd.shopBuys = 0;
       const line = JW.SHOP_LINES[R.shopIndex % JW.SHOP_LINES.length];
       startDialog([{ text: line[0] }, { text: line[1] }, { text: R.shopIndex === 0 ? 'Skills stack forever. The shinier the color, the rarer it is.' : 'PR tokens buy skills. Your score stays safe.' }]);
@@ -386,7 +386,7 @@
           else if (ai === 'radial' && dist < 210 && Math.abs(dy) < 120) startTele(j, 'special', { ring: 26 });
           else if (ai === 'whistle' && dist < 300) startTele(j, 'special', { ring: 60, whistle: true });
           else if (ai === 'bomb' && dist < 260 && Math.abs(dy) < 120) startTele(j, 'ranged', Object.assign(lobSetup(j, pcx, pfy), { bomb: true }));
-          else if (ai === 'beam' && dist < 360 && losOK()) startTele(j, 'ranged', { line: true, beam: true, ang: Math.atan2(p.y + 10 - (j.y + 5), dx), lock: false });
+          else if (ai === 'beam' && dist < 290 && losOK()) startTele(j, 'ranged', { line: true, beam: true, ang: Math.atan2(p.y + 10 - (j.y + 5), dx), lock: false, dur: teleDur('ranged') * 1.5 });
         }
       } else if (j.state === 'tele') {
         j.vx = U.approach(j.vx, 0, 900 * dt);
@@ -404,7 +404,7 @@
         j.vx = U.approach(j.vx, 0, 700 * dt);
         if (j.fly) j.vy = U.approach(j.vy, 0, 600 * dt);
         j.anim = 'idle';
-        if (j.t > (j.d.boss ? (j.stunned ? 1.2 : 0.7) : j.stunned ? 0.9 : 0.55)) { j.state = 'move'; j.t = 0; j.stunned = false; j.atkCd = U.rand(0.9, 2.1) * Math.max(0.55, 1 - R.room * 0.015) / (j.elite ? 1.3 : 1) * (j.d.atk === 'whistle' ? 1.6 : 1); }
+        if (j.t > (j.d.boss ? (j.stunned ? 1.2 : 0.7) : j.stunned ? 0.9 : 0.55)) { j.state = 'move'; j.t = 0; j.stunned = false; j.atkCd = U.rand(0.9, 2.1) * Math.max(0.55, 1 - R.room * 0.015) / (j.elite ? 1.3 : 1) * (j.d.atk === 'whistle' || j.d.atk === 'beam' ? 1.6 : 1); }
       }
     }
     function lobSetup(j, tx, ty) {
@@ -463,8 +463,8 @@
       else if (a === 'bomb') { const l = tl.lob; Wd.eb.push({ kind: 'bomb', x: l.sx, y: l.sy, vx: l.vx, vy: l.vy, g: l.g, r: 3, life: 4, fuse: 0.55, landed: false, rad: 26 }); j.anim = 'throw'; audio.sfx('throw'); j.tele = null; }
       else if (a === 'beam') {
         const sx = j.x + j.w / 2 + Math.cos(tl.ang) * 6, sy = j.y + 5 + Math.sin(tl.ang) * 6;
-        const e = rayEnd(sx, sy, tl.ang, 420);
-        Wd.eb.push({ kind: 'beam', x: sx, y: sy, x2: e.x, y2: e.y, life: 0.42, max: 0.42, w: 3 });
+        const e = rayEnd(sx, sy, tl.ang, 300);
+        Wd.eb.push({ kind: 'beam', x: sx, y: sy, x2: e.x, y2: e.y, life: 0.34, max: 0.34, w: 2 });
         audio.sfx('beam'); j.tele = null; j.anim = 'aim';
       }
       else if (a === 'fly') {
@@ -1488,7 +1488,7 @@
             }
           }
         } else if (e.kind === 'beam') {
-          if (e.life > 0.08 && segHurt(e.x, e.y, e.x2, e.y2, e.w)) hurtPlayer('beam');
+          if (e.max - e.life < 0.16 && segHurt(e.x, e.y, e.x2, e.y2, e.w)) hurtPlayer('beam');
         } else if (e.kind === 'missile') {
           const p2 = Wd.player, want = Math.atan2(p2.y + 10 - e.y, p2.x + 4 - e.x);
           let da = want - e.ang; while (da > Math.PI) da -= 6.283; while (da < -Math.PI) da += 6.283;

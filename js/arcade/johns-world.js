@@ -31,7 +31,7 @@
     jetpack: { name: 'JETPACK JOHN', hp: 2.8, spd: 70, pts: 450, tok: [2, 4], atk: 'fly', keep: 120, w: 8, h: 20, vol: 4, fly: true },
     linebacker: { name: 'LINEBACKER JOHN', hp: 8, spd: 40, pts: 500, tok: [3, 4], atk: 'tackle', range: 150, w: 10, h: 22, vol: 4, heavy: true },
     phantom: { name: 'PHANTOM JOHN', hp: 3, spd: 62, pts: 500, tok: [3, 4], atk: 'lunge', range: 44, w: 8, h: 20, vol: 5, cloak: true },
-    laser: { name: 'LASER JOHN', hp: 3.6, spd: 26, pts: 600, tok: [3, 5], atk: 'beam', keep: 180, w: 8, h: 20, vol: 5 },
+    laser: { name: 'LASER JOHN', hp: 3, spd: 24, pts: 600, tok: [3, 5], atk: 'beam', keep: 190, w: 8, h: 20, vol: 3.5 },
     golden: { name: 'GOLDEN JOHN', hp: 5, spd: 92, pts: 1000, tok: [8, 12], atk: 'flee', w: 8, h: 20 },
     mini: { name: 'MINI JOHN', hp: 1.4, spd: 72, pts: 0, tok: [0, 1], atk: 'lunge', range: 30, w: 6, h: 14 },
     // bosses
@@ -117,12 +117,12 @@
   /* ================= Skills (shop) ================= */
   // Every skill stacks without limit (a few have a soft cap noted in code). r = rarity, 0 common .. 5 mythic.
   JW.SKILL_RARITY = [
-    { name: 'COMMON', color: '#c4c4d4', w: 40, pct: [0.17, 0.22], floor: 5 },
-    { name: 'UNCOMMON', color: '#5fd35f', w: 27, pct: [0.29, 0.34], floor: 8 },
-    { name: 'RARE', color: '#4aa8ff', w: 17, pct: [0.41, 0.45], floor: 12 },
-    { name: 'EPIC', color: '#c86bff', w: 9, pct: [0.65, 0.67], floor: 18 },
-    { name: 'LEGENDARY', color: '#ffd23f', w: 5, pct: [0.89, 0.93], floor: 26 },
-    { name: 'MYTHIC!', color: '#ff4fd8', w: 2, pct: [1.00, 1.05], floor: 34 }
+    { name: 'COMMON', color: '#c4c4d4', w: 40, pct: [0.22, 0.27], floor: 7 },
+    { name: 'UNCOMMON', color: '#5fd35f', w: 27, pct: [0.37, 0.42], floor: 11 },
+    { name: 'RARE', color: '#4aa8ff', w: 17, pct: [0.52, 0.57], floor: 16 },
+    { name: 'EPIC', color: '#c86bff', w: 9, pct: [0.76, 0.80], floor: 23 },
+    { name: 'LEGENDARY', color: '#ffd23f', w: 5, pct: [0.93, 0.97], floor: 30 },
+    { name: 'MYTHIC!', color: '#ff4fd8', w: 2, pct: [0.95, 0.99], floor: 32 }
   ];
   JW.SKILLS = {
     // common
