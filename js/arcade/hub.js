@@ -4,7 +4,7 @@
   const ARC = window.ARC;
   const S = () => ARC.save.settings;
   let root, el = {}, onBack = null, visible = false, stage = null, raf = 0, focusIdx = 0, panelClose = null, current = null;
-  const CABS = ['johns', 'kick', 'hoops', 'soon2'];
+  const CABS = ['johns', 'kick', 'hoops', 'ride'];
 
   function h(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -259,7 +259,7 @@
     });
   }
   function panelKeys(body) {
-    const games = [['johns', '7 Johns, 1 Will'], ['kick', 'Final Kick'], ['hoops', 'Buzzer Beater (P1)'], ['hoops2', 'Buzzer Beater (P2)']];
+    const games = [['johns', '7 Johns, 1 Will'], ['kick', 'Final Kick'], ['hoops', 'Buzzer Beater (P1)'], ['hoops2', 'Buzzer Beater (P2)'], ['ride', 'Atlanta: Hood Rider']];
     body.innerHTML = games.map(([g, name]) => `<h3>${name}</h3><table class="keys"><tbody>` +
       Object.keys(ARC.ACTION_LABELS[g]).map(a => `<tr><td>${ARC.ACTION_LABELS[g][a]}</td>` + [0, 1].map(k => `<td><button class="keybtn" type="button" data-g="${g}" data-a="${a}" data-k="${k}">${esc(ARC.keyName(S().binds[g][a][k]))}</button></td>`).join('') + '</tr>').join('') +
       '</tbody></table>').join('') +
@@ -307,13 +307,16 @@
       box('Buzzer Beater games', ARC.U.fmtNum((ARC.save.hoops && ARC.save.hoops.games) || 0)) +
       box('Wins vs CPU', ARC.save.hoops ? ARC.save.hoops.wins.rookie + ARC.save.hoops.wins.pro + ARC.save.hoops.wins.allstar : 0) +
       box('Best win streak', (ARC.save.hoops && ARC.save.hoops.bestStreak) || '—') +
+      box('Hood Rider runs', ARC.U.fmtNum((ARC.save.ride && ARC.save.ride.games) || 0)) +
+      box('Longest ride', ARC.save.ride && ARC.save.ride.bestDist ? ARC.U.fmtNum(ARC.save.ride.bestDist) + ' m' : '—') +
+      box('Peaches banked', ARC.U.fmtNum((ARC.save.ride && ARC.save.ride.peaches) || 0)) +
       `</div>`;
   }
   function panelAch(body, filter) {
     filter = filter || 'all';
     const list = ARC.achDefs.filter(a => filter === 'all' || a.game === filter);
     const got = list.filter(a => ARC.save.ach[a.id]).length;
-    body.innerHTML = `<div class="pnl__tabs">` + [['all', 'All'], ['johns', '7 Johns, 1 Will'], ['kick', 'Final Kick'], ['hoops', 'Buzzer Beater']].map(([k, l]) => `<button class="arc-btn" type="button" data-f="${k}" aria-pressed="${k === filter}">${l}</button>`).join('') +
+    body.innerHTML = `<div class="pnl__tabs">` + [['all', 'All'], ['johns', '7 Johns, 1 Will'], ['kick', 'Final Kick'], ['hoops', 'Buzzer Beater'], ['ride', 'Hood Rider']].map(([k, l]) => `<button class="arc-btn" type="button" data-f="${k}" aria-pressed="${k === filter}">${l}</button>`).join('') +
       `</div><p style="margin:0 0 12px;color:var(--dim)">${got} of ${list.length} unlocked</p><div class="achs">` +
       list.map(a => {
         const on = !!ARC.save.ach[a.id], hide = a.secret && !on;

@@ -47,6 +47,10 @@
       up: ['KeyW', ''], down: ['KeyS', ''], left: ['KeyA', ''], right: ['KeyD', ''],
       shoot: ['KeyF', 'Space'], move: ['KeyG', ''], turbo: ['ShiftLeft', ''], pause: ['Escape', 'KeyP']
     },
+    ride: {
+      left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'], jump: ['Space', 'ArrowUp'], brake: ['KeyS', 'ArrowDown'],
+      ability: ['KeyE', 'ShiftLeft'], pause: ['Escape', 'KeyP']
+    },
     hoops2: {
       up: ['ArrowUp', ''], down: ['ArrowDown', ''], left: ['ArrowLeft', ''], right: ['ArrowRight', ''],
       shoot: ['Period', 'Enter'], move: ['Comma', ''], turbo: ['ShiftRight', 'Slash']
@@ -56,6 +60,7 @@
     johns: { left: 'Move left', right: 'Move right', up: 'Aim up / enter door', down: 'Crouch / drop through', jump: 'Jump', dash: 'Dash', shoot: 'Shoot (also mouse)', swapPrev: 'Previous weapon', swapNext: 'Next weapon', interact: 'Interact / pick up', medkit: 'Use medkit', pause: 'Pause' },
     kick: { laneUp: 'Lane up', laneDown: 'Lane down', jump: 'Jump', slide: 'Slide', surge: 'Surge (hold)', kick: 'Final Kick', pause: 'Pause' },
     hoops: { up: 'Move back (court)', down: 'Move forward (court)', left: 'Move left', right: 'Move right', shoot: 'Shoot (hold) / block', move: 'Crossover / steal', turbo: 'Turbo (hold)', pause: 'Pause' },
+    ride: { left: 'Steer left', right: 'Steer right', jump: 'Hop', brake: 'Brake (hold)', ability: 'Use ability', pause: 'Pause' },
     hoops2: { up: 'P2 move back', down: 'P2 move forward', left: 'P2 move left', right: 'P2 move right', shoot: 'P2 shoot / block', move: 'P2 crossover / steal', turbo: 'P2 turbo (hold)' }
   };
   ARC.ACTION_LABELS = ACTION_LABELS;
@@ -67,6 +72,7 @@
       johns: { tutorialDone: false, stateUnlocked: false, highs: { warmup: [], race: [], hill: [], state: [] }, counters: { seaSalt: 0 }, bestRoom: 0, lastDiff: 'race' },
       kick: { highs: { jv: [], varsity: [], elite: [] }, dists: { jv: [], varsity: [], elite: [] }, counters: {}, bestDist: 0, lastDiff: 'varsity' },
       hoops: { games: 0, wins: { rookie: 0, pro: 0, allstar: 0 }, losses: 0, streak: 0, bestStreak: 0, bestMargin: 0, pvp: 0, opts: { diff: 'pro', len: '3', p1: 0, p2: 2 } },
+      ride: { highs: [], dists: [], peaches: 0, bestDist: 0, games: 0, owned: { skins: ['bike'], themes: ['day'], abil: ['zoom'] }, eq: { skin: 'bike', theme: 'day', abil: 'zoom' }, lv: {}, counters: {}, tutSeen: false },
       ghosts: {},
       ach: {},
       lastInitials: 'AAA'
@@ -293,6 +299,11 @@
       combo: n => tone({ f: N(72 + Math.min(n, 12) * 2), dur: 0.08, vol: 0.06, type: 'triangle' }),
       timeSlow: () => { tone({ f: 800, f2: 100, dur: 0.6, vol: 0.12, type: 'sine' }); tone({ f: 1200, f2: 150, dur: 0.6, vol: 0.06, type: 'triangle' }); },
       gun: () => { noise({ f: 4000, f2: 300, dur: 0.35, vol: 0.4 }); tone({ f: 180, f2: 40, dur: 0.2, vol: 0.25, type: 'sine' }); },
+      peach: () => { tone({ f: 988, dur: 0.04, vol: 0.06, type: 'triangle' }); tone({ f: 1480, dur: 0.07, vol: 0.06, type: 'triangle', delay: 0.035 }); },
+      honk: () => { tone({ f: 330, dur: 0.18, vol: 0.07, type: 'square' }); tone({ f: 415, dur: 0.18, vol: 0.05, type: 'square' }); },
+      crickets: () => { for (let i = 0; i < 6; i++) tone({ f: 4200 + (i % 2) * 300, dur: 0.03, vol: 0.03, type: 'square', delay: i * 0.07 + (i > 2 ? 0.25 : 0) }); },
+      airhorn: () => { for (let i = 0; i < 3; i++) { tone({ f: 466, dur: 0.16, vol: 0.06, type: 'sawtooth', delay: i * 0.2 }); tone({ f: 587, dur: 0.16, vol: 0.05, type: 'sawtooth', delay: i * 0.2 }); } },
+      bell: () => { tone({ f: 2100, dur: 0.08, vol: 0.06, type: 'triangle' }); tone({ f: 2100, dur: 0.1, vol: 0.05, type: 'triangle', delay: 0.12 }); },
       whoosh: () => noise({ f: 400, f2: 3000, dur: 0.3, vol: 0.08, filter: 'bandpass', q: 3 }),
       swell: () => { [220, 277, 330, 440].forEach((f, i) => tone({ f, dur: 1.6, vol: 0.05, type: 'sawtooth', attack: 0.8, delay: i * 0.05 })); noise({ f: 200, f2: 6000, dur: 1.4, vol: 0.06, filter: 'bandpass', attack: 1 }); },
       synthSwell: () => { [110, 165, 220].forEach(f => tone({ f, dur: 2.4, vol: 0.06, type: 'sawtooth', attack: 1.6 })); noise({ f: 300, f2: 1200, dur: 2.2, vol: 0.04, attack: 1.5 }); },
@@ -324,6 +335,8 @@
       hoopsTitle: { bpm: 96, root: 43, scale: 'dorian', prog: [0, 3, 5, 4], bass: 'walk', seed: 18, lead: 0.5 },
       hoops: { bpm: 124, root: 41, scale: 'dorian', prog: [0, 3, 0, 4], bass: 'pulse', seed: 61, lead: 0.6 },
       intro: { bpm: 112, root: 38, scale: 'minor', prog: [0, 5, 3, 6], bass: 'drive', seed: 90, lead: 0.55 },
+      rideTitle: { bpm: 100, root: 42, scale: 'dorian', prog: [0, 5, 3, 4], bass: 'walk', seed: 140, lead: 0.5 },
+      ride: { bpm: 142, root: 42, scale: 'minor', prog: [0, 5, 6, 4], bass: 'drive', seed: 233, lead: 0.6 },
       over: { bpm: 80, root: 45, scale: 'minor', prog: [0, 5, 3, 4], bass: 'pulse', seed: 2, lead: 0.3 }
     };
     const built = {};
@@ -406,6 +419,7 @@
       johns: { jump: [0], dash: [5, 6], shoot: [7], swapPrev: [4], swapNext: [3], interact: [1], medkit: [2], pause: [9], left: [14], right: [15], up: [12], down: [13] },
       kick: { jump: [0], slide: [1], surge: [7, 5], kick: [3, 2], pause: [9], laneUp: [12], laneDown: [13] },
       hoops: { shoot: [0], move: [2, 1], turbo: [7, 5], pause: [9], up: [12], down: [13], left: [14], right: [15] },
+      ride: { jump: [0, 12], ability: [2, 1, 7], brake: [6, 13], pause: [9], left: [14], right: [15] },
       menu: { up: [12], down: [13], left: [14], right: [15], confirm: [0, 9], back: [1] }
     };
     function onKey(e) {
@@ -451,7 +465,7 @@
       if (tDown.has(game + ':' + action)) return true;
       const p = PAD[game] && PAD[game][action];
       if (p && p.some(padBtn)) return true;
-      if (pad && (game === 'johns' || game === 'hoops')) {
+      if (pad && (game === 'johns' || game === 'hoops' || game === 'ride')) {
         if (action === 'left' && pad.axes[0] < -0.4) return true;
         if (action === 'right' && pad.axes[0] > 0.4) return true;
         if (action === 'up' && pad.axes[1] < -0.6) return true;
@@ -535,7 +549,7 @@
     '0': '111101101101111', '1': '010110010010111', '2': '111001111100111', '3': '111001111001111', '4': '101101111001001',
     '5': '111100111001111', '6': '111100111101111', '7': '111001010010010', '8': '111101111101111', '9': '111101111001111',
     '+': '000010111010000', '-': '000000111000000', 'x': '000101010101000', ':': '000010000010000', '.': '000000000000010',
-    '/': '001001010100100', '!': '010010010000010', '%': '101001010100101', 'm': '000000111111101', 's': '000011010001110', ' ': '000000000000000',
+    '/': '001001010100100', '?': '111001011000010', "'": '010010000000000', ',': '000000000010100', '!': '010010010000010', '%': '101001010100101', 'm': '000000111111101', 's': '000011010001110', ' ': '000000000000000',
     'A': '010101111101101', 'B': '110101110101110', 'C': '011100100100011', 'D': '110101101101110', 'E': '111100110100111',
     'F': '111100110100100', 'G': '011100101101011', 'H': '101101111101101', 'I': '111010010010111', 'J': '001001001101010',
     'K': '101101110101101', 'L': '100100100100111', 'M': '101111111101101', 'N': '111101101101101', 'O': '010101101101010',
@@ -616,7 +630,7 @@
     return lines;
   };
   ARC.tiny = function (ctx, str, x, y, color, align, scale) {
-    str = String(str).toUpperCase().replace(/[^0-9A-Z+\-x:./!% ]/g, ' ');
+    str = String(str).toUpperCase().replace(/[^0-9A-Z+\-x:./!%?', ]/g, ' ');
     const s = scale || 1, w = str.length * 4 * s - s;
     let sx = Math.round(align === 'center' ? x - w / 2 : align === 'right' ? x - w : x);
     const key = color + s;

@@ -27,12 +27,13 @@
     const nctx = noise.getContext('2d'), nimg = nctx.createImageData(W / 2, H / 2);
     const rnd = U.rng(5);
     const stars = Array.from({ length: 90 }, () => ({ x: rnd() * W, y: rnd() * 110, s: rnd() < 0.15 ? 2 : 1, ph: rnd() * 6 }));
-    const games = ['johns', 'kick', 'hoops'].map(id => ARC.games[id]).filter(Boolean);
+    const games = ['johns', 'kick', 'hoops', 'ride'].map(id => ARC.games[id]).filter(Boolean);
     const cards = games.map(g => {
       const m = ARC.canvas(128, 36, x => { x.imageSmoothingEnabled = false; g.marquee(x, 128, 36); });
       const s = ARC.canvas(160, 90, () => {});
       return { g, m, s };
     });
+    const CARD = 2.7 / Math.max(1, cards.length);
     const shards = Array.from({ length: 40 }, () => ({ a: rnd() * 6.28, v: 60 + rnd() * 220, c: [PINK, CYAN, GOLD, '#ffffff'][(rnd() * 4) | 0] }));
 
     function finish() {
@@ -60,7 +61,7 @@
       cue('riser', 2.2, () => audio.sfx('riser'));
       for (let i = 0; i < 6; i++) cue('n' + i, 3.0 + i * 0.13, () => audio.sfx('neon'));
       cue('slam', 4.1, () => audio.sfx('impact'));
-      for (let i = 0; i < cards.length; i++) cue('c' + i, 5.0 + i * 0.9, () => audio.sfx('swipe'));
+      for (let i = 0; i < cards.length; i++) cue('c' + i, 5.0 + i * CARD, () => audio.sfx('swipe'));
       cue('final', 7.7, () => { audio.sfx('bigBoom'); audio.sfx('confirm'); });
       draw(T);
       last = T;
@@ -194,11 +195,11 @@
           }
         } else if (t >= 5.0 && t < 7.7) {
           // trailer cut: every cabinet flashes past
-          const i = Math.min(cards.length - 1, Math.floor((t - 5.0) / 0.9)), lt = (t - 5.0) - i * 0.9;
+          const i = Math.min(cards.length - 1, Math.floor((t - 5.0) / CARD)), lt = (t - 5.0) - i * CARD;
           const c = cards[i];
           if (c) {
             const sctx = c.s.getContext('2d'); sctx.imageSmoothingEnabled = false; c.g.attract(sctx, t * 1.3 + i * 4, true);
-            const slide = lt < 0.12 ? (1 - U.clamp(lt / 0.12, 0, 1)) * W : lt > 0.8 ? -(lt - 0.8) / 0.1 * W : 0;
+            const slide = lt < 0.12 ? (1 - U.clamp(lt / 0.12, 0, 1)) * W : lt > CARD - 0.1 ? -(lt - (CARD - 0.1)) / 0.1 * W : 0;
             ctx.fillStyle = 'rgba(5,2,15,.55)'; ctx.fillRect(0, 22, W, 182);
             for (let k = 0; k < 8; k++) { ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(((t * 900 + k * 97) % (W + 60)) - 60, 30 + k * 22, 40, 1); }
             ctx.save(); ctx.translate(Math.round(slide), 0);
@@ -223,7 +224,7 @@
           const sh = Math.sin(t * 30) * Math.max(0, 1 - (t - 7.8) * 1.5) * 0.6;
           maraca(W / 2 - 112, 66, -0.5 + sh, 2); maraca(W / 2 + 112, 66, 0.5 - sh, 2);
           if (Math.floor(t * 3) % 2) txt(ctx, 'PRESS START', W / 2, 150, { color: '#ffffff', align: 'center', shadow: '#000' });
-          tiny(ctx, '3 CABINETS   1 SECRET   0 QUARTERS NEEDED', W / 2, 170, GOLD, 'center');
+          tiny(ctx, cards.length + ' CABINETS   1 SECRET   0 QUARTERS NEEDED', W / 2, 170, GOLD, 'center');
           if (t > DUR - 0.5) { ctx.fillStyle = 'rgba(5,2,15,' + (t - (DUR - 0.5)) * 2 + ')'; ctx.fillRect(0, 0, W, H); }
         }
       }
